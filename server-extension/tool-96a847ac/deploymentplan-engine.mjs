@@ -1,6 +1,7 @@
+import {weeklyCapacity,resourceSettings,milestoneTypes,calendarHoliday} from './deploymentplan-resources.mjs';
 export const planningAssumptions=s=>({autoSpreadConverter:s.settings?.planningAssumptions?.autoSpreadConverter!==false,converterWorkingDays:s.settings?.planningAssumptions?.converterWorkingDays===7?7:5});
 
-const undoActions=new Set(['allocate','allocate-group','allocate-fitting','return-group','delete-allocation','approve','approve-partial','unapprove','move-group','review']);
+const undoActions=new Set(['allocate','allocate-group','allocate-days','allocate-fitting','return-group','delete-allocation','approve','approve-partial','unapprove','move-group','review']);
 export function applyCommand(s,action,p,user,options={}){
  if(action==='undo-planning'){
   const entry=(s.planningUndo||[]).find(e=>e.id===p.undoId&&e.userId===user.id&&!e.undone);if(!entry)throw fail('این تغییر قابل بازگشت نیست.',409);
@@ -23,7 +24,8 @@ export const approvalStatuses=['Planned','Request To Plan Sprint']
 export const absenceTypes=['مرخصی','مأموریت غیرمرتبط','آموزش داخلی','فعالیت داخلی','سایر عدم دسترسی']
 export const day=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value?value:null
 export const plusDays=(value,count)=>new Date(Date.parse(value)+count*86400000).toISOString().slice(0,10)
-export const week=value=>plusDays(value,-((new Date(value).getUTCDay()+1)%7))
+const weekCache=new Map();
+export const week=value=>{if(typeof value!=='string')return plusDays(value,-((new Date(value).getUTCDay()+1)%7));if(weekCache.has(value))return weekCache.get(value);const result=plusDays(value,-((new Date(value).getUTCDay()+1)%7));if(weekCache.size>=4096)weekCache.clear();weekCache.set(value,result);return result}
 export const today=(now=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)
 export const dates=(from,to)=>{if(!day(from)||!day(to)||to<from||Date.parse(to)-Date.parse(from)>732*86400000)throw fail('بازهٔ تاریخ معتبر نیست؛ حداکثر دو سال انتخاب کنید.');const out=[];for(let d=from;d<=to;d=plusDays(d,1))out.push(d);return out}
 export const weeks=(from,to)=>dates(week(from),week(to)).filter(d=>week(d)===d)
@@ -41,40 +43,43 @@ export const validationRules=[
  {id:'afterSync',title:'استقرار بعد از سوئیچ، پس از سینک نهایی',description:'بک‌لاگِ بعد از سوئیچ نباید در روز پایان سینک نهایی یا پیش از آن قرار گیرد.',defaultMode:'block'},
  {id:'referenceOrder',title:'حفظ ترتیب هفته‌های بک‌لاگ‌های پروژه',description:'بین دو تعهد مستقلِ هم‌نوع در یک پروژه، بک‌لاگ هفتهٔ دیرترِ CRM نباید در هفته‌ای زودتر شروع شود؛ روزهای داخل یک هفته مقایسه نمی‌شوند. بلوک‌های یک تعهد مستقل می‌مانند.',defaultMode:'block'},
  {id:'crmWeek',title:'اختلاف هفتهٔ تخصیص با CRM',description:'اگر هر روز تخصیص خارج از هفتهٔ Sprint Time باشد هشدار بده؛ تاریخ CRM تغییر نمی‌کند.',defaultMode:'warn'},
- {id:'expertOverlap',title:'تداخل ظرفیت کارشناس',description:'مجموع کار استقرار در هر هفته نباید بیش از پنج نفرروز شود؛ هم‌پوشانی روزها به‌تنهایی تداخل نیست. کانورت‌های موازی طبق قاعدهٔ موجود مجازند.',defaultMode:'warn'},
+ {id:'expertOverlap',title:'تداخل ظرفیت کارشناس',description:'مجموع کار هر کارشناس با ظرفیت همان هفته مقایسه می‌شود؛ مرخصی و عدم دسترسی از ظرفیت اختصاصی نیز کسر می‌شود. هم‌پوشانی روزها به‌تنهایی تداخل نیست.',defaultMode:'warn'},
  {id:'absenceOverlap',title:'تداخل با عدم دسترسی',description:'برنامه با مرخصی، مأموریت یا سایر عدم دسترسی‌های ثبت‌شدهٔ کارشناس مقایسه شود.',defaultMode:'warn'},
+ {id:'officialHoliday',title:'کار در تعطیل رسمی',description:'تخصیص در تعطیلات تقویم ذخیره‌شده را با هشدار مشخص کن؛ مرجع و اصلاح دستی در پیکربندی قابل مشاهده‌اند.',defaultMode:'warn'},
  {id:'nonWorkingDay',title:'استقرار در پنجشنبه یا جمعه',description:'روز کاری معمول استقرار شنبه تا چهارشنبه است؛ روز تقویمی کانورت محدود نمی‌شود.',defaultMode:'warn'},
  {id:'conversionDeadline',title:'کانورت پس از سوئیچ مؤثر',description:'پایان تخصیص کانورت با تاریخ سوئیچ مؤثر پروژه کنترل شود.',defaultMode:'warn'},
  {id:'unknownStage',title:'مرحله یا مرجع سینک نامشخص',description:'اگر مرحلهٔ تعهد یا تاریخ سینک نهایی برای کنترل وابستگی معلوم نیست، ابهام اعلام شود.',defaultMode:'off'},
  {id:'projectPriority',title:'ترتیب اولویت‌های CRM پروژه',description:'هفتهٔ پایان تعهد با اولویت عددی پایین‌تر نباید بعد از هفتهٔ شروع تعهد با اولویت بالاتر باشد؛ یک هفتهٔ مشترک مجاز است و اولویت‌های برابر مقایسه نمی‌شوند.',defaultMode:'warn'}
 ];
 export function validationPolicies(s){return Object.fromEntries(validationRules.map(r=>[r.id,s.settings.validationPolicies?.[r.id]??r.defaultMode]))}
-const conflictRule={'تداخل کارشناس':'expertOverlap','هم‌پوشانی با عدم دسترسی':'absenceOverlap','استقرار خارج روزهای معمول':'nonWorkingDay','تأخیر کانورت نسبت به سوئیچ':'conversionDeadline','تعارض ترتیب پروژه':'projectPriority'};
+const validationDateFormatter=new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeZone:'Asia/Tehran'});
+const conflictRule={'کار در تعطیل رسمی':'officialHoliday','تداخل کارشناس':'expertOverlap','هم‌پوشانی با عدم دسترسی':'absenceOverlap','استقرار خارج روزهای معمول':'nonWorkingDay','تأخیر کانورت نسبت به سوئیچ':'conversionDeadline','تعارض ترتیب پروژه':'projectPriority'};
 const normalizedTitle=o=>String(o.title||'').normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[‌\s]+/g,' ');
 export function syncWindow(s,projectId,{source=false}={}){
  const rows=Object.values(s.obligations).filter(o=>o.projectId===projectId&&o.kind==='Converter'&&/سینک\s*نهایی|final\s*sync/i.test(normalizedTitle(o))&&o.week).sort((a,b)=>a.week.localeCompare(b.week));
  if(!rows.length)return null;const last=rows.at(-1).week,latest=rows.filter(o=>o.week===last),ids=latest.map(o=>o.id),allocations=s.allocations.filter(a=>ids.includes(a.obligationId)),days=source?[]:allocations.flatMap(a=>a.days.map(d=>d.date)).sort();
  const complete=latest.every(o=>o.sizeUnits>0&&allocations.filter(a=>a.obligationId===o.id).reduce((n,a)=>n+units(a),0)>=o.sizeUnits),fallbackEnd=plusDays(last,6);return {start:days[0]||last,end:days.length&&complete?days.at(-1):[fallbackEnd,...days].sort().at(-1),source:days.length&&complete?'allocation':days.length?'partial-allocation-and-crm':'crm',allocationIds:allocations.map(a=>a.id)}
 }
-export function obligationStage(s,o){
+export function obligationStage(s,o,sourceReference=undefined){
  const title=normalizedTitle(o),before=/قبل\s*از\s*س[وؤیئ]+چ|before\s*switch/i.test(title),after=/بعد\s*از\s*س[وؤیئ]+چ|after\s*switch/i.test(title);
  if(before!==after)return before?'before':'after';if(before&&after)return 'unknown';
- const reference=syncWindow(s,o.projectId,{source:true});if(reference&&o.week)return o.week<reference.start?'before':o.week>reference.end?'after':'unknown';return 'unknown'
+ const reference=sourceReference===undefined?syncWindow(s,o.projectId,{source:true}):sourceReference;if(reference&&o.week)return o.week<reference.start?'before':o.week>reference.end?'after':'unknown';return 'unknown'
 }
-export function validationIssues(s,current=today()){
- const out=[],policies=validationPolicies(s),add=(ruleId,o,allocationIds,message,details={})=>{if(policies[ruleId]==='off')return;out.push({id:hash([ruleId,policies[ruleId],s.settings.validationMessages?.[ruleId]||'',o.id,allocationIds.map(id=>s.allocations.find(a=>a.id===id)?.blockId||id),{...details,...details.allocations?{allocations:details.allocations.map(id=>s.allocations.find(a=>a.id===id)?.blockId||id)}:{}}]),ruleId,mode:policies[ruleId],type:validationRules.find(r=>r.id===ruleId).title,obligationId:o.id,customer:o.customer||'',project:o.project||'',allocationIds,message:s.settings.validationMessages?.[ruleId]?.trim()||message,details})};
+export function validationIssues(s,current=today(),knownConflicts=null){
+ const allocationIndex=planningIndex(s),allocationsById=new Map(s.allocations.map(a=>[a.id,a])),windows=new Map(),sourceWindows=new Map();const windowFor=(projectId,source=false)=>{const map=source?sourceWindows:windows;if(!map.has(projectId))map.set(projectId,syncWindow(s,projectId,{source}));return map.get(projectId)};
+ const out=[],policies=validationPolicies(s),add=(ruleId,o,allocationIds,message,details={})=>{if(policies[ruleId]==='off')return;out.push({id:hash([ruleId,policies[ruleId],s.settings.validationMessages?.[ruleId]||'',o.id,allocationIds.map(id=>allocationsById.get(id)?.blockId||id),{...details,...details.allocations?{allocations:details.allocations.map(id=>allocationsById.get(id)?.blockId||id)}:{}}]),ruleId,mode:policies[ruleId],type:validationRules.find(r=>r.id===ruleId).title,obligationId:o.id,customer:o.customer||'',project:o.project||'',allocationIds,message:s.settings.validationMessages?.[ruleId]?.trim()||message,details})};
  for(const a of s.allocations){const o=s.obligations[a.obligationId];if(!o)continue;
-  if(o.week&&a.days.some(d=>week(d.date)!==o.week))add('crmWeek',o,[a.id],'هفتهٔ تخصیص با هفتهٔ مرجع CRM یکسان نیست.',{reference:o.week,weeks:[...new Set(a.days.map(d=>week(d.date)))]});
-  if(o.kind!=='Implementation')continue;const phase=obligationStage(s,o),sync=syncWindow(s,o.projectId);
+  if(o.week&&(o.kind==='Converter'&&a.assumedSchedule?a.days.map(d=>week(d.date)).sort()[0]!==o.week:a.days.some(d=>week(d.date)!==o.week)))add('crmWeek',o,[a.id],'هفتهٔ تخصیص با هفتهٔ مرجع CRM یکسان نیست.',{reference:o.week,weeks:[...new Set(a.days.map(d=>week(d.date)))]});
+  if(o.kind!=='Implementation')continue;const phase=obligationStage(s,o,windowFor(o.projectId,true)),sync=windowFor(o.projectId);
   if(phase==='unknown'||!sync){add('unknownStage',o,[a.id],!sync?'هیچ سینک نهاییِ دارای هفته برای این پروژه در مرجع موجود نیست؛ کنترل وابستگی قابل تأیید نیست.':'مرحلهٔ این بک‌لاگ از عنوان یا هفتهٔ CRM مشخص نیست؛ کنترل وابستگی قابل تأیید نیست.');continue}
   const ids=[a.id,...sync.allocationIds];if(phase==='before'&&a.days.some(d=>d.date>=sync.start))add('beforeSync',o,ids,'این بک‌لاگ قبل از سوئیچ است و باید پیش از شروع سینک نهایی برنامه‌ریزی شود.',{syncStart:sync.start,syncEnd:sync.end,dates:a.days.map(d=>d.date),basis:sync.source});
   if(phase==='after'&&a.days.some(d=>d.date<=sync.end))add('afterSync',o,ids,'این بک‌لاگ بعد از سوئیچ است و باید پس از پایان سینک نهایی برنامه‌ریزی شود.',{syncStart:sync.start,syncEnd:sync.end,dates:a.days.map(d=>d.date),basis:sync.source});
  }
  const projects=new Set(Object.values(s.obligations).map(o=>o.projectId).filter(Boolean));
- for(const projectId of projects){const rows=Object.values(s.obligations).filter(o=>o.projectId===projectId&&o.week).map(o=>({o,allocations:s.allocations.filter(a=>a.obligationId===o.id)})).filter(x=>x.allocations.length);
-  for(const earlier of rows)for(const later of rows){if(earlier.o.kind!==later.o.kind||earlier.o.week>=later.o.week)continue;const first=x=>x.allocations.flatMap(a=>a.days.map(d=>d.date)).sort()[0];if(week(first(later))<week(first(earlier)))add('referenceOrder',later.o,[...earlier.allocations,...later.allocations].map(a=>a.id),'شروع بک‌لاگ هفتهٔ دیرتر، جلوتر از بک‌لاگ هفتهٔ زودترِ همین پروژه قرار گرفته است.',{earlierWeek:earlier.o.week,laterWeek:later.o.week,earlierStart:first(earlier),laterStart:first(later)})}
+ for(const projectId of projects){const rows=(allocationIndex.byProject.get(projectId)||[]).filter(o=>o.week).map(o=>{const allocations=allocationIndex.byObligation.get(o.id)||[];let first;for(const a of allocations)for(const d of a.days)if(first===undefined||d.date<first)first=d.date;return {o,allocations,first}}).filter(x=>x.allocations.length);
+  for(const earlier of rows)for(const later of rows){if(earlier.o.kind!==later.o.kind||earlier.o.week>=later.o.week)continue;const first=x=>x.first;if(week(first(later))<week(first(earlier)))add('referenceOrder',later.o,[...earlier.allocations,...later.allocations].map(a=>a.id),'شروع بک‌لاگ هفتهٔ دیرتر، جلوتر از بک‌لاگ هفتهٔ زودترِ همین پروژه قرار گرفته است.',{earlierWeek:earlier.o.week,laterWeek:later.o.week,earlierStart:first(earlier),laterStart:first(later)})}
  }
- for(const c of conflicts(s,current)){const ruleId=conflictRule[c.type],o=s.obligations[c.obligationId];if(!ruleId||!o)continue;const ids=c.allocationId?[c.allocationId,...(c.details.allocations||[])]:s.allocations.filter(a=>a.obligationId===o.id||a.obligationId===c.details.previous).map(a=>a.id);const count=out.length;const related=ids.map(id=>s.allocations.find(a=>a.id===id)).filter(Boolean),dates=[...new Set(related.flatMap(a=>a.days.map(d=>d.date)))].filter(day=>related.filter(a=>a.days.some(d=>d.date===day)).length>1),context=ruleId==='expertOverlap'?'کارشناس: '+(s.experts.find(e=>e.id===related[0]?.expertId)?.name||'نامشخص')+'؛ برنامه‌های هم‌زمان: '+related.map(a=>{const row=s.obligations[a.obligationId];return (row?.customer||row?.project||'')+' — '+(row?.title||'')}).join(' / ')+'؛ تاریخ‌های هم‌پوشان (صرفاً اطلاع): '+dates.map(d=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(d+'T12:00:00Z'))).join('، '):'';add(ruleId,o,ids,c.details.message||c.type,{...c.details,...context?{context}:{}});if(out.length>count)out.at(-1).conflictId=c.id}
+ for(const c of knownConflicts||conflicts(s,current)){const ruleId=conflictRule[c.type],o=s.obligations[c.obligationId];if(!ruleId||!o)continue;const ids=c.allocationId?[c.allocationId,...(c.details.allocations||[])]:s.allocations.filter(a=>a.obligationId===o.id||a.obligationId===c.details.previous).map(a=>a.id);const count=out.length;const related=ids.map(id=>allocationsById.get(id)).filter(Boolean),dates=[...new Set(related.flatMap(a=>a.days.map(d=>d.date)))].filter(day=>related.filter(a=>a.days.some(d=>d.date===day)).length>1),context=ruleId==='expertOverlap'?'کارشناس: '+(s.experts.find(e=>e.id===related[0]?.expertId)?.name||'نامشخص')+'؛ برنامه‌های هم‌زمان: '+related.map(a=>{const row=s.obligations[a.obligationId];return (row?.customer||row?.project||'')+' — '+(row?.title||'')}).join(' / ')+'؛ تاریخ‌های هم‌پوشان (صرفاً اطلاع): '+dates.map(d=>validationDateFormatter.format(new Date(d+'T12:00:00Z'))).join('، '):'';add(ruleId,o,ids,c.details.message||c.type,{...c.details,...context?{context}:{}});if(out.length>count)out.at(-1).conflictId=c.id}
  return out
 }
 function enforcePolicies(before,after,p,user,now,precomputed=null){
@@ -94,7 +99,8 @@ function allocateFitting(s,p,user,options){
  if(!Array.isArray(p.items)||!p.items.length||p.items.length>50||p.items.some(x=>!x||typeof x.blockId!=='string')||new Set(p.items.map(x=>x.blockId)).size!==p.items.length)throw fail('یک تا پنجاه بلوک متفاوت انتخاب کنید.');
  if(!day(p.week)||week(p.week)!==p.week||p.week<week(current))throw fail('هفتهٔ مقصد معتبر نیست؛ هفتهٔ گذشته قابل تخصیص نیست.');
  const draft=copy(s),ex=draft.experts.find(e=>e.id===p.expertId);if(!ex?.active)throw fail('کارشناس مقصد باید فعال و معتبر باشد.');
- const allocated=[],remaining=[],calendar=dates(p.week,plusDays(p.week,ex.kind==='Converter'&&planningAssumptions(s).autoSpreadConverter?Math.min(104,Math.ceil(Math.max(...p.items.map(item=>draft.blocks.find(b=>b.id===item.blockId)?.units||0))/ (planningAssumptions(s).converterWorkingDays*2))+1)*7-1:6)).filter(date=>ex.kind==='Converter'&&planningAssumptions(s).converterWorkingDays===7||![4,5].includes(new Date(date).getUTCDay()));
+ const capacityCache=new Map(),capacityFor=date=>{const w=week(date);if(!capacityCache.has(w))capacityCache.set(w,weeklyCapacity(draft,ex.id,w,0).units);return capacityCache.get(w)};
+ const allocated=[],remaining=[],calendar=dates(p.week,plusDays(p.week,ex.kind==='Converter'&&planningAssumptions(s).autoSpreadConverter?363:6)).filter(date=>{const cap=capacityFor(date);return ![4,5].includes(new Date(date).getUTCDay())||cap>10&&(new Date(date).getUTCDay()===4||cap>12)||ex.kind==='Converter'&&planningAssumptions(s).converterWorkingDays===7});
  for(const {blockId} of p.items){
   try{
    const b=draft.blocks.find(b=>b.id===blockId),o=b&&draft.obligations[b.obligationId],existing=draft.allocations.find(a=>a.blockId===blockId);
@@ -104,12 +110,12 @@ function allocateFitting(s,p,user,options){
    if(existing&&(existing.expertId!==ex.id||existing.status==='confirmed'))throw fail('این بلوک قبلاً تخصیص دارد؛ تکمیل آن فقط برای همان کارشناس و در حالت پیشنهادی مجاز است.',409);
    const required=b.units-(existing?sum(existing.days.map(d=>d.units)):0);
    if(!Number.isSafeInteger(required)||required<=0)throw fail('این بلوک کار تخصیص‌نیافته‌ای ندارد.',409);
-   const used=sum(draft.allocations.filter(a=>a.expertId===ex.id).flatMap(a=>a.days.filter(d=>week(d.date)===p.week).map(d=>d.units))),free=Math.max(0,10-used);
+   const used=sum(draft.allocations.filter(a=>a.expertId===ex.id).flatMap(a=>a.days.filter(d=>week(d.date)===p.week).map(d=>d.units))),free=Math.max(0,weeklyCapacity(draft,ex.id,p.week).units-used);
    if(ex.kind==='Implementation'&&required>free){remaining.push({blockId,code:'capacity',reason:'این بلوک کامل در ظرفیت آزاد همین هفته جا نمی‌شود.',requiredUnits:required,freeUnits:free,warnings:[],validations:[]});continue}
    let left=required;const candidateDays=copy(existing?.days||[]);
    for(const date of calendar){
-    const usedOnDay=ex.kind==='Converter'?(existing?.days.find(d=>d.date===date)?.units||0):sum(draft.allocations.filter(a=>a.expertId===ex.id).flatMap(a=>a.days.filter(d=>d.date===date).map(d=>d.units)));
-    const units=Math.min(left,Math.max(0,2-usedOnDay));if(!units)continue;
+    const other=draft.allocations.filter(a=>a.expertId===ex.id&&a.id!==existing?.id),usedOnDay=sum(other.flatMap(a=>a.days.filter(d=>d.date===date).map(d=>d.units)))+(candidateDays.find(d=>d.date===date)?.units||0),usedOnWeek=sum(other.flatMap(a=>a.days.filter(d=>week(d.date)===week(date)).map(d=>d.units)))+sum(candidateDays.filter(d=>week(d.date)===week(date)).map(d=>d.units)),weeklyFree=Math.max(0,capacityFor(date)-usedOnWeek);
+    const units=Math.min(left,Math.max(0,2-usedOnDay),weeklyFree);if(!units)continue;
     const old=candidateDays.find(d=>d.date===date);if(old)old.units+=units;else candidateDays.push({date,units});left-=units;if(!left)break
    }
    if(left){remaining.push({blockId,code:'calendar',reason:'تمام کار باقیمانده در روزهای مجاز همین هفته جا نمی‌شود؛ بلوک شکسته یا به هفتهٔ بعد منتقل نشد.',requiredUnits:required,warnings:[],validations:[]});continue}
@@ -134,7 +140,7 @@ function executePlanningCommand(s,action,p,user,options={}){
   return {approved,problems}
  }
 
- if(!['allocate','allocate-group','delete-allocation','return-group','approve','unapprove','move-group','review','switch'].includes(action))return applyCommandCore(s,action,p,user,options);
+ if(!['allocate','allocate-group','allocate-days','delete-allocation','return-group','approve','unapprove','move-group','review','switch'].includes(action))return applyCommandCore(s,action,p,user,options);
  const draft=copy(s),result=applyCommandCore(draft,action,p,user,options),candidate=result?.requestId||result?.requestIds?.length?copy(draft):draft;
  for(const id of [...(result?.requestId?[result.requestId]:[]),...(result?.requestIds||[])]){const request=candidate.requests.find(r=>r.id===id);candidate.allocations=candidate.allocations.filter(a=>a.id!==request.allocationId);if(request.after)candidate.allocations.push(request.after)}
  const auditLength=candidate.audit.length;enforcePolicies(s,candidate,p,user,options.now||new Date(),options.precomputedValidationIssues);if(candidate!==draft){draft.exceptions=candidate.exceptions;draft.audit.push(...candidate.audit.slice(auditLength))}for(const key of ['allocations','requests','plans','colors','exceptions','archives','audit'])s[key]=draft[key];return result
@@ -164,20 +170,22 @@ function rebuild(s,o){
  const allocated=new Set(s.allocations.map(a=>a.blockId)),retained=s.blocks.filter(b=>b.obligationId===o.id&&allocated.has(b.id)),old=s.blocks.filter(b=>b.obligationId===o.id&&!allocated.has(b.id));s.blocks=s.blocks.filter(b=>b.obligationId!==o.id||allocated.has(b.id))
  let remaining=Math.max(0,(o.sizeUnits||0)-sum(retained.map(b=>b.units))),index=0
  if(!o.projectId||!kinds.includes(o.kind)||!openStatuses.includes(o.status)||o.closed)return
+ if(o.sizeUnits===0&&!retained.length){s.blocks.push({id:old.find(b=>b.zeroEstimate)?.id||randomUUID(),obligationId:o.id,units:0,zeroEstimate:true});return}
  while(remaining>0){const amount=o.kind==='Implementation'?Math.min(10,remaining):remaining,previous=old[index++];s.blocks.push({id:previous?.units===amount?previous.id:randomUUID(),obligationId:o.id,units:amount});remaining-=amount}
 }
-export function projectPlan(s,projectId){
+export function projectPlan(s,projectId,projectRows=null){
  if(!projectId)return {projectId:null,reference:null,effective:null,stage:'unknown',stageSource:'unknown',ambiguous:false}
- const rows=Object.values(s.obligations).filter(o=>o.projectId===projectId),manual=s.plans[projectId]||{},syncs=rows.filter(o=>o.kind==='Converter'&&/سینک\s*نهایی|final\s*sync/i.test(o.title)&&o.week).sort((a,b)=>a.week.localeCompare(b.week)),reference=syncs.length?plusDays(syncs.at(-1).week,7):null
+ const rows=projectRows||Object.values(s.obligations).filter(o=>o.projectId===projectId),manual=s.plans[projectId]||{},syncs=rows.filter(o=>o.kind==='Converter'&&/سینک\s*نهایی|final\s*sync/i.test(o.title)&&o.week).sort((a,b)=>a.week.localeCompare(b.week)),reference=syncs.length?plusDays(syncs.at(-1).week,7):null
  const titles=rows.map(o=>o.title).join(' '),hasAfter=/بعد\s*از\s*س[وؤیئ]+چ|after\s*switch/i.test(titles),hasBefore=/قبل\s*از\s*س[وؤیئ]+چ|before\s*switch/i.test(titles)
  return {...manual,projectId,reference,effective:manual.date||reference,stage:manual.stage||(hasAfter&&!hasBefore?'after':hasBefore&&!hasAfter?'before':'unknown'),stageSource:manual.stage?'manager':hasAfter||hasBefore?'title':'unknown',ambiguous:!manual.stage&&hasAfter&&hasBefore}
 }
 export function customerColor(s,customerId){return s.colors[customerId]||['#e4f1eb','#f3e6ed','#e5ecf7','#f6ebd8','#eee7f4','#deefef','#eceecf'][parseInt(hash(customerId).slice(0,4),16)%7]}
 export function allocationStage(s,a,date){const o=s.obligations[a.obligationId],p=projectPlan(s,o.projectId);return p.effective?(date>=p.effective?'after':'before'):p.stage}
-export function applySnapshot(s,rows,user,at,{referenceIds=[]}={}){
+export function applySnapshot(s,rows,user,at,{referenceIds=[],strictView=false}={}){
  archiveWeeks(s,at)
  if(!Array.isArray(rows)||rows.some(o=>!o.id||o.sizeUnits!==null&&(!Number.isSafeInteger(o.sizeUnits)||o.sizeUnits<0)))throw fail('دادهٔ CRM معتبر نیست؛ برنامهٔ قبلی حفظ شد.',502)
  const seen=new Set();for(const row of rows){if(seen.has(row.id))throw fail('شناسهٔ تکراری در پاسخ CRM؛ داده اعمال نشد.',502);seen.add(row.id)}
+ if(strictView)s.activeViewIds=[...seen];
  let changed=0;const batchId=randomUUID(),previousAt=s.lastSync?.at||null,auditStart=s.audit.length;const references=new Set(referenceIds)
  for(const row of rows){const before=s.obligations[row.id];if(!before&&(!kinds.includes(row.kind)||!openStatuses.includes(row.status)||row.closed)&&!references.has(row.id))continue;const next={...copy(row),readAt:at};if(!same(before&&Object.fromEntries(Object.entries(before).filter(([k])=>k!=='readAt')),row)){changed++;audit(s,user,'بازخوانی مرجع CRM',before,next,at,[row.id])}s.obligations[row.id]=next;rebuild(s,next)}
  for(const event of s.audit.slice(auditStart))if(event.action==='بازخوانی مرجع CRM')event.syncBatchId=batchId;
@@ -185,16 +193,19 @@ export function applySnapshot(s,rows,user,at,{referenceIds=[]}={}){
  s.crmSyncRuns=[...(s.crmSyncRuns||[]),copy(s.lastSync)].slice(-120)
  return s.lastSync
 }
+export function archiveDue(s,at){const current=week(today(new Date(at))),pending=w=>w<current&&!s.archives[w];return s.allocations.some(a=>a.days.some(d=>pending(week(d.date))))||s.absences.some(a=>weeks(a.from,a.to).some(pending))||(s.sourcePrograms||[]).some(p=>p.week&&pending(p.week))}
 export function archiveWeeks(s,at){
  const now=today(new Date(at)),current=week(now),candidates=new Set([...s.allocations.flatMap(a=>a.days.map(d=>week(d.date))),...s.absences.flatMap(a=>dates(a.from,a.to).map(week)),...(s.sourcePrograms||[]).map(p=>p.week).filter(Boolean)].filter(w=>w<current))
  let count=0
  for(const w of candidates){if(s.archives[w])continue;const end=plusDays(w,6),allocations=s.allocations.flatMap(a=>{const ds=a.days.filter(d=>d.date>=w&&d.date<=end);return ds.length?[{...copy(a),days:copy(ds)}]:[]}),ids=new Set(allocations.map(a=>a.obligationId));s.archives[w]={week:w,at,experts:copy(s.experts),allocations,absences:copy(s.absences.filter(a=>a.from<=end&&a.to>=w)),obligations:Object.fromEntries([...ids].map(id=>[id,copy(s.obligations[id])])),coverage:Object.fromEntries([...ids].map(id=>[id,coverage(s,id)])),colors:Object.fromEntries([...new Set([...ids].map(id=>s.obligations[id].customerId))].map(id=>[id,customerColor(s,id)])),plans:Object.fromEntries([...new Set([...ids].map(id=>s.obligations[id].projectId))].map(id=>[id,copy(projectPlan(s,id))]))};count++;audit(s,{id:'system',name:'سامانه'},'آرشیو هفته',null,{week:w},at,[...ids])}
  return count
 }
+function planningIndex(s){const byObligation=new Map(),byExpert=new Map(),byProject=new Map(),weekUnits=new Map(),allocationWeeks=new Map();const push=(map,key,value)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(value)};for(const o of Object.values(s.obligations))push(byProject,o.projectId,o);for(const a of s.allocations){push(byObligation,a.obligationId,a);push(byExpert,a.expertId,a);allocationWeeks.set(a.id,[...new Set(a.days.map(d=>week(d.date)))]);for(const d of a.days){const key=a.expertId+'|'+week(d.date);weekUnits.set(key,(weekUnits.get(key)||0)+d.units)}}return {byObligation,byExpert,byProject,weekUnits,allocationWeeks}}
 export function conflicts(s,now=today()){
+ const index=planningIndex(s),expertsById=new Map(s.experts.map(e=>[e.id,e])),plans=new Map();const projectPlanFor=id=>{if(!plans.has(id))plans.set(id,projectPlan(s,id,index.byProject.get(id)||[]));return plans.get(id)};
  const out=[],add=(type,o,details,allocationId=null)=>{const key=hash([type,o?.id,allocationId,details]);out.push({id:key,type,obligationId:o?.id||null,allocationId,customer:o?.customer||'',project:o?.project||'',details,exception:s.exceptions[key]||null})}
  for(const o of Object.values(s.obligations)){
-  const list=s.allocations.filter(a=>a.obligationId===o.id),c=coverage(s,o.id)
+  const list=index.byObligation.get(o.id)||[],assigned=sum(list.map(units)),c={required:o.sizeUnits??null,assigned,missing:o.sizeUnits==null?null:Math.max(0,o.sizeUnits-assigned),excess:o.sizeUnits==null?null:Math.max(0,assigned-o.sizeUnits)}
   if(!o.closed&&openStatuses.includes(o.status)&&!o.sizeUnits)add('برآورد صفر یا خالی',o,{size:o.sizeUnits})
   if(o.sprintDate&&o.backlogDate&&week(o.sprintDate)!==week(o.backlogDate))add('اختلاف تاریخ CRM',o,{sprint:o.sprintDate,backlog:o.backlogDate})
   if(o.mappingWarning)add('نیازمند بررسی مرجع',o,{message:o.mappingWarning})
@@ -203,26 +214,28 @@ export function conflicts(s,now=today()){
   if(list.length&&(o.closed||!kinds.includes(o.kind)||!openStatuses.includes(o.status)))add('تغییر وضعیت یا نوع تعهد دارای برنامه',o,{status:o.status,kind:o.kind})
   if(list.some(a=>a.status==='confirmed')&&!approvalStatuses.includes(o.status))add('ناسازگاری وضعیت برنامه قطعی',o,{status:o.status})
   if(!o.closed&&list.some(a=>archived(a,now)))add('تعهد باز با برنامهٔ گذشته',o,{message:'پوشش برنامه‌ریزی‌شده حفظ شده؛ انجام واقعی از گذشت زمان استنتاج نمی‌شود.'})
-  const plan=projectPlan(s,o.projectId)
+  const plan=projectPlanFor(o.projectId)
   if(list.length&&(!plan.effective&&plan.stage==='unknown'||plan.ambiguous))add('ابهام مرحلهٔ سوئیچ',o,{stage:plan.stage})
   if(plan.date&&plan.reference&&plan.date!==plan.reference)add('اختلاف سوئیچ مؤثر و مرجع',o,{reference:plan.reference,effective:plan.date})
   for(const a of list){
-   const ex=s.experts.find(e=>e.id===a.expertId)
+   if(o.week&&(o.kind==='Converter'&&a.assumedSchedule?a.days.map(d=>week(d.date)).sort()[0]!==o.week:a.days.some(d=>week(d.date)!==o.week)))add('اختلاف هفتهٔ برنامه با Sprint CRM',o,{reference:o.week,weeks:[...new Set(a.days.map(d=>week(d.date)))]},a.id)
+   const ex=expertsById.get(a.expertId)
    if(ex?.kind!==o.kind)add('تغییر گروه تخصصی',o,{expert:ex?.name,kind:o.kind},a.id)
    if(a.days.some(d=>week(d.date)!==o.week))add('اختلاف هفتهٔ تخصیص با CRM',o,{reference:o.week,weeks:[...new Set(a.days.map(d=>week(d.date)))]},a.id)
-   if(o.kind==='Implementation'&&a.days.some(d=>[4,5].includes(new Date(d.date).getUTCDay())))add('استقرار خارج روزهای معمول',o,{days:a.days.filter(d=>[4,5].includes(new Date(d.date).getUTCDay())).map(d=>d.date)},a.id)
+   if(o.kind==='Implementation'&&a.days.some(d=>[4,5].includes(new Date(d.date).getUTCDay())&&weeklyCapacity(s,a.expertId,d.date,0).units<=((new Date(d.date).getUTCDay()+1)%7)*2))add('استقرار خارج روزهای معمول',o,{days:a.days.filter(d=>[4,5].includes(new Date(d.date).getUTCDay())&&weeklyCapacity(s,a.expertId,d.date,0).units<=((new Date(d.date).getUTCDay()+1)%7)*2).map(d=>d.date)},a.id)
    if(o.kind==='Converter'&&plan.effective&&(plan.completion||a.days.at(-1)?.date)>=plan.effective)add('تأخیر کانورت نسبت به سوئیچ',o,{completion:plan.completion||a.days.at(-1)?.date,switch:plan.effective},a.id)
+   if(a.days.some(d=>calendarHoliday(s,d.date)))add('کار در تعطیل رسمی',o,{days:a.days.filter(d=>calendarHoliday(s,d.date)).map(d=>({date:d.date,title:calendarHoliday(s,d.date).title}))},a.id)
    const absence=s.absences.filter(x=>x.expertId===a.expertId&&a.days.some(d=>d.date>=x.from&&d.date<=x.to));if(absence.length)add('هم‌پوشانی با عدم دسترسی',o,{absenceIds:absence.map(x=>x.id)},a.id)
-   const others=s.allocations.filter(x=>x.id!==a.id&&x.expertId===a.expertId&&a.days.some(d=>x.days.some(e=>d.date===e.date&&d.units+e.units>2)))
-   const cumulative=s.allocations.filter(x=>x.id!==a.id&&x.expertId===a.expertId&&a.days.some(d=>x.days.some(e=>week(e.date)===week(d.date))));const overloaded=[...new Set(a.days.map(d=>week(d.date)))].filter(w=>sum([a,...cumulative].flatMap(x=>x.days.filter(d=>week(d.date)===w).map(d=>d.units)))>10);if(o.kind!=='Converter'&&overloaded.length)add('تداخل کارشناس',o,{allocations:cumulative.filter(x=>x.days.some(d=>overloaded.includes(week(d.date)))).map(x=>x.id),message:'مجموع برنامهٔ کارشناس در هفته بیش از ۵ نفرروز است.',weeks:overloaded},a.id)
+   const ownWeeks=index.allocationWeeks.get(a.id),cumulative=(index.byExpert.get(a.expertId)||[]).filter(x=>x.id!==a.id&&index.allocationWeeks.get(x.id).some(w=>ownWeeks.includes(w)));const overloaded=ownWeeks.filter(w=>(index.weekUnits.get(a.expertId+'|'+w)||0)>weeklyCapacity(s,a.expertId,w,0).units);if(overloaded.length)add('تداخل کارشناس',o,{allocations:cumulative.filter(x=>x.days.some(d=>overloaded.includes(week(d.date)))).map(x=>x.id),message:'مجموع برنامهٔ کارشناس از ظرفیت تعیین‌شدهٔ همان هفته بیشتر است.',weeks:overloaded},a.id)
   }
  }
- for(const projectId of new Set(Object.values(s.obligations).map(o=>o.projectId))){const rows=Object.values(s.obligations).filter(o=>o.projectId===projectId&&Number.isFinite(o.priorityNumber)).sort((a,b)=>a.priorityNumber-b.priorityNumber);for(let i=1;i<rows.length;i++){const earlier=s.allocations.filter(a=>a.obligationId===rows[i-1].id).flatMap(a=>a.days.map(d=>d.date)).sort(),later=s.allocations.filter(a=>a.obligationId===rows[i].id).flatMap(a=>a.days.map(d=>d.date)).sort();if(rows[i-1].priorityNumber<rows[i].priorityNumber&&earlier.length&&later.length&&week(earlier.at(-1))>week(later[0]))add('تعارض ترتیب پروژه',rows[i],{previous:rows[i-1].id,previousEnd:earlier.at(-1),nextStart:later[0]})}}
+ for(const projectId of new Set(Object.values(s.obligations).map(o=>o.projectId))){const rows=(index.byProject.get(projectId)||[]).filter(o=>Number.isFinite(o.priorityNumber)).sort((a,b)=>a.priorityNumber-b.priorityNumber);for(let i=1;i<rows.length;i++){const earlier=(index.byObligation.get(rows[i-1].id)||[]).flatMap(a=>a.days.map(d=>d.date)).sort(),later=(index.byObligation.get(rows[i].id)||[]).flatMap(a=>a.days.map(d=>d.date)).sort();if(rows[i-1].priorityNumber<rows[i].priorityNumber&&earlier.length&&later.length&&week(earlier.at(-1))>week(later[0]))add('تعارض ترتیب پروژه',rows[i],{previous:rows[i-1].id,previousEnd:earlier.at(-1),nextStart:later[0]})}}
  return out
 }
 function validateAllocation(s,p,now,{ignoreId=null}={}){
  const b=s.blocks.find(b=>b.id===p.blockId),o=b&&s.obligations[b.obligationId],ex=s.experts.find(e=>e.id===p.expertId)
  if(!b||!o||o.closed||!openStatuses.includes(o.status))throw fail('بلوک یا وضعیت تعهد برای تخصیص معتبر نیست.')
+ if(Array.isArray(s.activeViewIds)&&!s.activeViewIds.includes(o.id))throw fail('این تعهد در ویوی انتخاب‌شدهٔ فعلی نیست؛ بازخوانی CRM را انجام دهید.');
  if(!o.sizeUnits)throw fail('ابتدا برآورد تعهد را در CRM اصلاح کنید.')
  if(!ex?.active||ex.kind!==o.kind)throw fail('گروه کارشناس باید با تعهد یکسان و کارشناس فعال باشد.')
  if(!Array.isArray(p.days)||!p.days.length||p.days.length>732||p.days.some(d=>!day(d.date)||![1,2].includes(d.units)||week(d.date)<week(now)))throw fail('روزهای تخصیص معتبر نیست؛ برنامهٔ گذشته قابل تغییر نیست.')
@@ -233,9 +246,30 @@ function validateAllocation(s,p,now,{ignoreId=null}={}){
 }
 function hardApproval(s,a,now){const o=s.obligations[a.obligationId],c=coverage(s,o.id),ex=s.experts.find(e=>e.id===a.expertId);if(archived(a,now))throw fail('برنامهٔ آرشیوشده قابل قطعی‌سازی نیست.');if(!approvalStatuses.includes(o.status)||o.closed)throw fail('وضعیت CRM اجازهٔ قطعی‌سازی نمی‌دهد.');if(!o.sizeUnits||c.missing||c.excess||ex?.kind!==o.kind)throw fail('پوشش کامل و معتبر تعهد برای قطعی‌سازی لازم است.')}
 
-function applyCommandCore(s,action,p,user,{manager=false,now=new Date()}={}){
+function applyCommandCore(s,action,p,user,{manager=false,capacityManager=false,now=new Date()}={}){
  const at=now.toISOString(),current=today(now);archiveWeeks(s,at)
  const manage=()=>{if(!manager)throw fail('این اقدام فقط برای مدیر ابزار مجاز است.',403)}
+ if(action==='resource-capacity'){
+  if(!manager&&!capacityManager)throw fail('مجوز ویرایش ظرفیت فعال نیست.',403);
+  if(!['default','expert','week','override'].includes(p.scope))throw fail('نوع ظرفیت معتبر نیست.');
+  if(p.units!==null&&(!Number.isSafeInteger(p.units)||p.units<0||p.units>14))throw fail('ظرفیت باید بین صفر و هفت روز و مضرب نیم‌روز باشد.');
+  if(['expert','override'].includes(p.scope)&&!s.experts.some(e=>e.id===p.expertId))throw fail('کارشناس پیدا نشد.');
+  if(['week','override'].includes(p.scope)&&(!day(p.week)||week(p.week)!==p.week||p.week<week(current)))throw fail('هفته معتبر و جاری یا آینده را انتخاب کنید.');
+  const before=copy(resourceSettings(s)),c=copy(before),note=text(p.note||'',500);
+  if(p.scope==='default'){if(p.units===null)throw fail('ظرفیت پایه را وارد کنید.');c.defaultUnits=p.units}
+  else {const map=p.scope==='expert'?c.expertDefaults:p.scope==='week'?c.weeks:c.overrides,key=p.scope==='expert'?p.expertId:p.scope==='week'?p.week:p.expertId+'|'+p.week;if(p.units===null)delete map[key];else map[key]=p.scope==='expert'?p.units:{units:p.units,note}}
+  s.settings.resourceCapacity=c;audit(s,user,'تغییر ظرفیت منابع',before,{...p,note},at);return c
+ }
+ if(action==='holiday-day'){
+  manage();if(!day(p.date)||typeof p.holiday!=='boolean'||typeof p.title!=='string'||p.title.length>200)throw fail('تعطیلی و تاریخ معتبر نیست.');s.settings.holidayCalendar||={years:{},manual:{}};s.settings.holidayCalendar.manual||={};const before=s.settings.holidayCalendar.manual[p.date]||null;if(p.reset===true)delete s.settings.holidayCalendar.manual[p.date];else s.settings.holidayCalendar.manual[p.date]={holiday:p.holiday,title:p.title};audit(s,user,'اصلاح دستی تقویم تعطیلات',before,p,at);return s.settings.holidayCalendar
+ }
+ if(action==='holiday-auto'){manage();if(typeof p.enabled!=='boolean')throw fail('تنظیم تقویم معتبر نیست.');s.settings.holidayCalendar||={years:{},manual:{}};s.settings.holidayCalendar.auto=p.enabled;s.settings.holidayCalendar.syncUserId=user.id;audit(s,user,'تنظیم دریافت خودکار تعطیلات',null,p,at);return s.settings.holidayCalendar}
+ if(action==='milestone-types'){
+
+  manage();if(!Array.isArray(p.types)||p.types.length>30||new Set(p.types.map(t=>t.id)).size!==p.types.length||p.types.some(t=>!/^[-a-z0-9]{1,60}$/.test(t.id)||!t.name?.trim()||t.name.length>80||!/^#[0-9a-f]{6}$/i.test(t.color)||!['◆','●','▲','★'].includes(t.symbol)||!['manual','backlog','switch'].includes(t.source)||typeof t.active!=='boolean'))throw fail('نوع مایلستون معتبر نیست.');
+  const previous=milestoneTypes(s);if(previous.some(t=>!p.types.some(n=>n.id===t.id)))throw fail('برای حفظ سوابق، نوع قبلی را غیرفعال کنید؛ حذف نکنید.');
+  s.settings.milestoneTypes=copy(p.types);audit(s,user,'پیکربندی مایلستون‌ها',previous,p.types,at);return p.types
+ }
  if(action==='crm-change-review'){
   if(Object.keys(p).some(k=>!['id','status','note','confirmWarnings','reason','warningIds'].includes(k))||!['unreviewed','seen','action','accepted'].includes(p.status))throw fail('وضعیت بررسی معتبر نیست.');
   const event=s.audit.find(a=>a.id===p.id&&a.action==='بازخوانی مرجع CRM');if(!event)throw fail('تغییر CRM پیدا نشد.',404);
@@ -264,7 +298,7 @@ function applyCommandCore(s,action,p,user,{manager=false,now=new Date()}={}){
   if(!Array.isArray(p.ids)||!p.ids.length||p.ids.length>2000||new Set(p.ids).size!==p.ids.length)throw fail('یک یا چند تخصیص متفاوت انتخاب کنید.');const returnedIds=[],requestIds=[];
   for(const id of p.ids){const result=applyCommandCore(s,'delete-allocation',{id},user,{manager,now});if(result?.requestId)requestIds.push(result.requestId);else returnedIds.push(id)}return {returnedIds,requestIds}
  }
- if(action==='allocate-group'){if(!Array.isArray(p.items)||p.items.length<2||p.items.length>50||new Set(p.items.map(item=>item.blockId)).size!==p.items.length)throw fail('برای تخصیص گروهی، دو تا پنجاه بلوک متفاوت انتخاب کنید.');const draft=copy(s),results=[];for(const item of p.items){if(!item||item.id||draft.allocations.some(a=>a.blockId===item.blockId))throw fail('بلوک دارای تخصیص را جداگانه ویرایش کنید.',409);results.push(applyCommandCore(draft,'allocate',item,user,{manager,now}))}Object.assign(s,draft);return results}
+ if(action==='allocate-group'||action==='allocate-days'){if(!Array.isArray(p.items)||p.items.length<(action==='allocate-days'?1:2)||p.items.length>50||new Set(p.items.map(item=>item.blockId)).size!==p.items.length)throw fail('برای تخصیص گروهی، دو تا پنجاه بلوک متفاوت انتخاب کنید.');const draft=copy(s),results=[];for(const item of p.items){if(!item||action==='allocate-group'&&(item.id||draft.allocations.some(a=>a.blockId===item.blockId))||action==='allocate-days'&&draft.allocations.some(a=>a.blockId===item.blockId&&(a.id!==item.id||a.status==='confirmed'||a.expertId!==item.expertId)))throw fail('بلوک دارای تخصیص را جداگانه ویرایش کنید.',409);const allocated=applyCommandCore(draft,'allocate',item,user,{manager,now});if(action==='allocate-days'&&new Set(allocated.days.map(d=>week(d.date))).size>1){allocated.assumedSchedule={source:'selected-working-days',createdAt:at,originalObligationId:allocated.obligationId};}results.push(allocated)}Object.assign(s,draft);return results}
  if(action==='allocate'||action==='delete-allocation'){
   const before=s.allocations.find(a=>a.id===p.id);if(p.id&&!before)throw fail('تخصیص پیدا نشد.',404);if(before&&archived(before,current))throw fail('برنامهٔ گذشته فقط خواندنی است.');if(before&&action==='allocate'&&p.blockId!==before.blockId)throw fail('بلوک یک تخصیص موجود قابل تعویض نیست.')
   const after=action==='allocate'?{...validateAllocation(s,p,current,{ignoreId:before?.id}),id:before?.id||randomUUID(),status:before?.status||'proposed',version:(before?.version||0)+1,...before?.assumedSchedule?{assumedSchedule:copy(before.assumedSchedule)}:{}}:null
@@ -288,5 +322,5 @@ function applyCommandCore(s,action,p,user,{manager=false,now=new Date()}={}){
  throw fail('عملیات شناخته نشد.',404)
 }
 export function planView(s,allowedIds,now=today()){
- const allowed=new Set(allowedIds),out=copy(s);for(const key of ["appAccess","planningUndo","sourcePrograms","sourceReferences","sourceProjects","sourceExpertIdentities","imports"])delete out[key];out.obligations=Object.fromEntries(Object.entries(out.obligations).filter(([id])=>allowed.has(id)));out.blocks=out.blocks.filter(b=>allowed.has(b.obligationId));out.allocations=out.allocations.filter(a=>allowed.has(a.obligationId));out.requests=out.requests.filter(r=>allowed.has(r.before.obligationId));out.audit=out.audit.filter(a=>!a.sourceReview&&(!a.obligationIds.length||a.obligationIds.every(id=>allowed.has(id))));out.crmSyncRuns=(out.crmSyncRuns||[]).map(({id,at,previousAt,source})=>({id,at,previousAt,source}));out.crmChangeReviews=Object.fromEntries(Object.entries(out.crmChangeReviews||{}).filter(([id])=>out.audit.some(a=>a.id===id)));out.archives=Object.fromEntries(Object.entries(out.archives).map(([w,a])=>[w,{...a,obligations:Object.fromEntries(Object.entries(a.obligations).filter(([id])=>allowed.has(id))),allocations:a.allocations.filter(x=>allowed.has(x.obligationId))}]));out.plans=Object.fromEntries([...new Set(Object.values(out.obligations).map(o=>o.projectId).filter(Boolean))].map(id=>[id,projectPlan(out,id)]));out.colors=Object.fromEntries([...new Set(Object.values(out.obligations).map(o=>o.customerId))].map(id=>[id,customerColor(s,id)]));out.conflicts=conflicts(out,now);out.exceptions=Object.fromEntries(out.conflicts.filter(c=>c.exception).map(c=>[c.id,c.exception]));for(const a of Object.values(out.archives)){const projects=new Set(Object.values(a.obligations).map(o=>o.projectId)),customers=new Set(Object.values(a.obligations).map(o=>o.customerId));a.plans=Object.fromEntries(Object.entries(a.plans||{}).filter(([id])=>projects.has(id)));a.colors=Object.fromEntries(Object.entries(a.colors||{}).filter(([id])=>customers.has(id)));a.coverage=Object.fromEntries(Object.entries(a.coverage||{}).filter(([id])=>allowed.has(id)))}out.coverage=Object.fromEntries(Object.keys(out.obligations).map(id=>[id,coverage(out,id)]));for(const o of Object.values(out.obligations)){const list=out.allocations.filter(a=>a.obligationId===o.id),c=out.coverage[o.id],replan=list.length&&(o.closed||!kinds.includes(o.kind)||!openStatuses.includes(o.status)||c.excess||list.some(a=>a.status==='confirmed')&&(c.missing||!approvalStatuses.includes(o.status)));o.displayStatus=o.closed?'بسته‌شده در CRM':replan?'نیازمند بازبرنامه‌ریزی':list.length&&c.missing===0&&list.every(a=>a.status==='confirmed')?'برنامهٔ قطعی':list.length?'دارای برنامهٔ پیشنهادی':!o.sizeUnits||!o.projectId?'در انتظار بررسی':o.status==='Waiting for Customer'?'منتظر مشتری':o.status==='Submit'?'ثبت‌شده':o.status==='Request To Plan Sprint'?'درخواست برنامه‌ریزی':'برنامه‌ریزی‌شده'}out.validationIssues=validationIssues(out,now);out.validationRules=copy(validationRules);out.settings.validationPolicies=validationPolicies(s);out.settings.planningAssumptions=planningAssumptions(s);out.today=now;return out
+ const viewIds=Array.isArray(s.activeViewIds)?new Set(s.activeViewIds):null;const allowed=new Set(allowedIds.filter(id=>!viewIds||viewIds.has(id))),out=copy(Object.fromEntries(Object.entries(s).filter(([key])=>!['appAccess','planningUndo','sourcePrograms','sourceReferences','sourceProjects','sourceExpertIdentities','imports'].includes(key))));out.obligations=Object.fromEntries(Object.entries(out.obligations).filter(([id])=>allowed.has(id)));out.blocks=out.blocks.filter(b=>allowed.has(b.obligationId));for(const o of Object.values(out.obligations))if(o.sizeUnits===0&&o.projectId&&kinds.includes(o.kind)&&openStatuses.includes(o.status)&&!o.closed&&!out.blocks.some(b=>b.obligationId===o.id))out.blocks.push({id:'zero:'+o.id,obligationId:o.id,units:0,zeroEstimate:true});out.allocations=out.allocations.filter(a=>allowed.has(a.obligationId));out.requests=out.requests.filter(r=>allowed.has(r.before.obligationId));out.audit=out.audit.filter(a=>!a.sourceReview&&(!a.obligationIds.length||a.obligationIds.every(id=>allowed.has(id))));out.crmSyncRuns=(out.crmSyncRuns||[]).map(({id,at,previousAt,source})=>({id,at,previousAt,source}));out.crmChangeReviews=Object.fromEntries(Object.entries(out.crmChangeReviews||{}).filter(([id])=>out.audit.some(a=>a.id===id)));out.archives=Object.fromEntries(Object.entries(out.archives).map(([w,a])=>[w,{...a,obligations:Object.fromEntries(Object.entries(a.obligations).filter(([id])=>allowed.has(id))),allocations:a.allocations.filter(x=>allowed.has(x.obligationId))}]));out.plans=Object.fromEntries([...new Set(Object.values(out.obligations).map(o=>o.projectId).filter(Boolean))].map(id=>[id,projectPlan(out,id)]));out.colors=Object.fromEntries([...new Set(Object.values(out.obligations).map(o=>o.customerId))].map(id=>[id,customerColor(s,id)]));out.conflicts=conflicts(out,now);out.exceptions=Object.fromEntries(out.conflicts.filter(c=>c.exception).map(c=>[c.id,c.exception]));for(const a of Object.values(out.archives)){const projects=new Set(Object.values(a.obligations).map(o=>o.projectId)),customers=new Set(Object.values(a.obligations).map(o=>o.customerId));a.plans=Object.fromEntries(Object.entries(a.plans||{}).filter(([id])=>projects.has(id)));a.colors=Object.fromEntries(Object.entries(a.colors||{}).filter(([id])=>customers.has(id)));a.coverage=Object.fromEntries(Object.entries(a.coverage||{}).filter(([id])=>allowed.has(id)))}const allocationIndex=planningIndex(out);out.coverage=Object.fromEntries(Object.values(out.obligations).map(o=>{const assigned=sum((allocationIndex.byObligation.get(o.id)||[]).map(units));return [o.id,{required:o.sizeUnits??null,assigned,missing:o.sizeUnits==null?null:Math.max(0,o.sizeUnits-assigned),excess:o.sizeUnits==null?null:Math.max(0,assigned-o.sizeUnits)}]}));for(const o of Object.values(out.obligations)){const list=allocationIndex.byObligation.get(o.id)||[],c=out.coverage[o.id],replan=list.length&&(o.closed||!kinds.includes(o.kind)||!openStatuses.includes(o.status)||c.excess||list.some(a=>a.status==='confirmed')&&(c.missing||!approvalStatuses.includes(o.status)));o.displayStatus=o.closed?'بسته‌شده در CRM':replan?'نیازمند بازبرنامه‌ریزی':list.length&&c.missing===0&&list.every(a=>a.status==='confirmed')?'برنامهٔ قطعی':list.length?'دارای برنامهٔ پیشنهادی':!o.sizeUnits||!o.projectId?'در انتظار بررسی':o.status==='Waiting for Customer'?'منتظر مشتری':o.status==='Submit'?'ثبت‌شده':o.status==='Request To Plan Sprint'?'درخواست برنامه‌ریزی':'برنامه‌ریزی‌شده'}out.validationIssues=validationIssues(out,now,out.conflicts);out.validationRules=copy(validationRules);out.settings.validationPolicies=validationPolicies(s);out.settings.planningAssumptions=planningAssumptions(s);out.today=now;return out
 }

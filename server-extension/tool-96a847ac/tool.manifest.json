@@ -1,8 +1,8 @@
 {
   "schema": "combine.extension/1",
   "id": "tool-96a847ac",
-  "title": "ResourcePlanning",
-  "description": "برنامه‌ریزی پروژه‌های استقرار و کانورت با تعهدات CRM",
+  "title": "برنامه ریزی پروژه ها و منابع خدمات",
+  "description": "برنامه ریزی پروژه ها و منابع خدمات و پلن پروژه؛ تغییر تأییدشدهٔ زمان‌بندی بکلاگ‌های پروژه در CRM",
   "entry": "server.mjs",
   "page": "index.html",
   "icon": "icon.svg",
@@ -18,6 +18,26 @@
     "deploymentplan.css",
     "deploymentplan-shell.js",
     "deploymentplan-shell.css",
-    "header-menus.css"
-  ]
+    "header-menus.css",
+    "deploymentplan-project-plan-ui.mjs",
+    "deploymentplan-backlog-labels.mjs",
+    "deploymentplan-resources.mjs",
+    "deploymentplan-resources-ui.mjs",
+    "deploymentplan-working-days.mjs"
+  ],
+  "crmWriteOperations": {
+    "caseSchedule": {
+      "entity": "incident",
+      "fields": [
+        "Sprint Time",
+        "Release Time"
+      ],
+      "permissions": [
+        "crmSprint",
+        "crmRelease"
+      ],
+      "requiresProjectManagerMapping": true,
+      "requiresConfirmation": true
+    }
+  }
 }

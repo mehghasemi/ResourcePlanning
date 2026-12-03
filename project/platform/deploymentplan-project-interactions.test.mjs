@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {projectPlanWeeks} from './public/deploymentplan-project-plan-ui.mjs';
+test('current week navigation keeps older and future project weeks on the same timeline',()=>{const data=[{id:'old',week:'2026-08-01'},{id:'later',week:'2027-04-03'}],t=projectPlanWeeks(data,{},new Date('2026-11-30T10:00:00Z'));assert.equal(t.current,'2026-11-28');assert.ok(t.weeks.includes('2026-08-01'));assert.ok(t.weeks.includes('2027-04-03'));assert.ok(t.weeks.indexOf(t.current)>0);assert.ok(t.weeks.indexOf(t.current)<t.weeks.length-8)});
+test('timeline includes the draft destination without hiding its original CRM week',()=>{const t=projectPlanWeeks([{id:'a',week:'2026-08-01'}],{a:'2027-12-04'},new Date('2026-11-30T10:00:00Z'));assert.ok(t.weeks.includes('2027-12-04'));assert.ok(t.weeks.includes('2026-11-28'))});
