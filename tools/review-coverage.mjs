@@ -1,0 +1,10 @@
+// Evidence freshness check only. This does not perform a code review or run tests.
+import fs from 'node:fs/promises';import path from 'node:path';import {createHash} from 'node:crypto';import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),inventory=JSON.parse(await fs.readFile(path.join(root,'docs/review/code-inventory.json'),'utf8')),changed=[];
+for(const row of inventory.files){const file=path.resolve(root,row.path);if(!file.startsWith(root+path.sep))throw Error('Review inventory path escapes repository');try{const hash=createHash('sha256').update(await fs.readFile(file)).digest('hex');if(hash!==row.sha256)changed.push(row.path)}catch(error){if(error.code!=='ENOENT')throw error;changed.push(row.path)}}
+const known=new Set(inventory.files.map(f=>f.path)),found=[];
+async function scan(dir,filter,recursive=true){for(const item of await fs.readdir(path.join(root,dir),{withFileTypes:true})){if(['node_modules','.git'].includes(item.name))continue;const relative=dir+'/'+item.name;if(item.isSymbolicLink())throw Error('Linked review path rejected');if(item.isDirectory()){if(recursive)await scan(relative,filter,true)}else if(filter(item.name)&&!item.name.endsWith('.test.mjs'))found.push(relative)}}
+const code=name=>/\.(?:mjs|js|css|html|json|svg)$/.test(name);
+await scan('tools',code);await scan('project/dev',code);await scan('server-extension/tool-96a847ac',code);await scan('project/platform',name=>/^deploymentplan-.*\.mjs$/.test(name),false);await scan('project/platform/public',name=>/^deploymentplan/.test(name),false);for(const item of await fs.readdir(root,{withFileTypes:true}))if(item.isFile()&&/\.(?:cmd|ps1)$/.test(item.name))found.push(item.name);
+const unrecorded=found.filter(file=>!known.has(file));
+console.log(JSON.stringify({files:inventory.files.length,evidenceCurrent:changed.length===0&&unrecorded.length===0,changed,unrecorded,scope:'recorded files and active owned file patterns; not a new review, test run or live performance measurement'},null,2));if(changed.length||unrecorded.length)process.exitCode=1;

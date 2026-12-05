@@ -41,3 +41,20 @@ test('employee type, Responsible and Product Service are normalized independentl
 test('explicit-view selected refresh runs independent reads together and excludes nonmembers',async()=>{const f=fixture({count:1}),view=id(10);for(const member of [true,false]){let started=new Set(),release;const gate=new Promise(r=>release=r);const read=async(resource,params={})=>{if(resource==='savedqueries'||resource==='incidents'){const kind=resource==='savedqueries'?'view':params.savedQuery?'membership':'case';started.add(kind);if(started.size===2)release();await gate;if(kind==='view')return {value:[{savedqueryid:view,name:'selected',returnedtypecode:'incident',statecode:0}]};assert.equal(params.$filter,'incidentid eq '+id(1));if(kind==='membership')return {value:member?[{incidentid:id(1)}]:[]}}return f.read(resource,params)};const meta=await planningMetadata(f.read);const result=await fetchPlanningSnapshot(read,meta,[],()=>{},{type:'system',id:view},[id(1)]);assert.equal(started.size,member?3:2);assert.deepEqual(result.map(r=>r.id),member?[id(1)]:[])}});
 
 test('metadata reads overlap with bounded concurrency while keeping the confirmed mapping',async()=>{const f=fixture({count:1});let active=0,peak=0;const read=async(r,p)=>{active++;peak=Math.max(peak,active);try{await new Promise(resolve=>setImmediate(resolve));return await f.read(r,p)}finally{active--}};const meta=await planningMetadata(read);assert(peak>1);assert(peak<=4);assert.equal(meta.incident.LogicalName,'incident');assert.equal(meta.project.LogicalName,'brd_project');assert.equal(meta.f.kind.LogicalName,'brd_employeebacklogtype');assert.equal(active,0)});
+
+test('view detail hydration rejects missing, duplicate and foreign Cases instead of applying an incomplete snapshot',async()=>{for(const mode of ['missing','duplicate','foreign']){const f=fixture({count:1}),view=id(10),meta=await planningMetadata(f.read);let hydrated=false;const read=async(resource,params={})=>{if(resource==='savedqueries')return {value:[{savedqueryid:view,name:'selected',returnedtypecode:'incident',statecode:0}]};if(resource==='incidents'&&params.savedQuery)return {value:[{incidentid:id(1)}]};if(resource==='incidents')return {value:mode==='missing'?[]:mode==='duplicate'?[row(1),row(1)]:[row(2)]};if(resource==='brd_projects')hydrated=true;return f.read(resource,params)};await assert.rejects(fetchPlanningSnapshot(read,meta,[],()=>{},{type:'system',id:view}),e=>e.status===502);assert.equal(hydrated,false)}});
+
+test('schedule membership reads the view without hydrating projects or time labels',async()=>{
+ const member=id(90),view=id(10),calls=[];
+ const meta={incident:{EntitySetName:'incidents',PrimaryIdAttribute:'incidentid'}};
+ const read=async(resource,params)=>{
+  calls.push(resource);
+  if(resource==='savedqueries')return {value:[{savedqueryid:view,name:'fixture',returnedtypecode:'incident',statecode:0}]};
+  if(resource==='incidents'&&params.savedQuery===view)return {value:[{incidentid:member}]};
+  throw Error('Unexpected hydration: '+resource);
+ };
+ const result=await fetchPlanningSnapshot(read,meta,[],()=>{},{type:'system',id:view},[member],{membershipOnly:true});
+ assert.deepEqual(result,[{id:member}]);
+ assert.deepEqual(calls.sort(),['incidents','savedqueries']);
+ await assert.rejects(fetchPlanningSnapshot(read,meta,[],()=>{},{type:'system',id:view},[id(91)],{membershipOnly:true}),e=>e.status===502);
+});

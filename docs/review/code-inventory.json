@@ -1,0 +1,1751 @@
+{
+  "scope": "ResourcePlanning active runtime, adapters, launchers, development tools and referenced shared boundaries",
+  "excluded": [
+    "immutable releases",
+    "work and runtime data",
+    "other Combine products business modules",
+    "binary fonts and third-party libraries",
+    "instructions and documentation are reviewed as contracts, not executable application code"
+  ],
+  "files": [
+    {
+      "path": "project/.agents/skills/combine-release/scripts/development-bundle.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 14479,
+      "lines": 289,
+      "sha256": "22c4a7bc1c3893de1e11c26a5f9e2449d15ee22af16de83c530e7f9d0d0d8939",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/dev/archive.mjs",
+      "group": "development-runtime",
+      "note": "",
+      "bytes": 6239,
+      "lines": 106,
+      "sha256": "be925d3768585c0ec576e47c34065fd14ee0752fa947e747c864202330b1c6c2",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/dev/home.html",
+      "group": "development-runtime",
+      "note": "",
+      "bytes": 1990,
+      "lines": 2,
+      "sha256": "f06f87c73cb9e7542f836a57c58d88d79201cdee61093fbcbaf02817f9118683",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "project/dev/home.mjs",
+      "group": "development-runtime",
+      "note": "",
+      "bytes": 1633,
+      "lines": 8,
+      "sha256": "f57c0142d35857c30ec1c6aa250231d9f57f6581425e57d55db2155a7dd01da3",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/dev/host.mjs",
+      "group": "development-runtime",
+      "note": "",
+      "bytes": 14913,
+      "lines": 101,
+      "sha256": "9de0b636b993dc300c00abcba54a20fe619f75574e0e7213f8d42f67b5bcfad0",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/dev/local.css",
+      "group": "development-runtime",
+      "note": "",
+      "bytes": 671,
+      "lines": 2,
+      "sha256": "2cad6667a69c0ce84c896deefa76acc4f9990e5fd2fc527d41bd3bb17f13b79a",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "project/dev/overlay.mjs",
+      "group": "development-runtime",
+      "note": "",
+      "bytes": 1296,
+      "lines": 5,
+      "sha256": "0465b6819887e1af21a0e399b6deefa12c3d68138e9aaf1f6cca441a4102367e",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/dev/sample.mjs",
+      "group": "development-runtime",
+      "note": "",
+      "bytes": 3674,
+      "lines": 25,
+      "sha256": "bdc79c680fea9a6edb478ff58daf19f6a0e7be39ba1be7759929a84bc1b1dc7e",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/account-context.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 216,
+      "lines": 5,
+      "sha256": "b3f5cb8a9772e29f097207fa1b3c955c718ddd959410e790d574849b6d0a81c0",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/chat-cancellation.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 352,
+      "lines": 5,
+      "sha256": "fe7b32a0494bcb90e9f1c60e971b8f76d99408852d0473af618318838ff0ffb1",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/component-catalog.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 6838,
+      "lines": 55,
+      "sha256": "1a2125e8316bb98d6917623eb503ed21149c0c5ba2acaef94d73c152ce7b2bfb",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/component-status.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 1245,
+      "lines": 13,
+      "sha256": "0119adf91e67e142cf2426fa5d817b6cf62fd8a67935bd35d5535c64f7495339",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/coordination-access.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 541,
+      "lines": 9,
+      "sha256": "fc7c1935699e81fd70ac0223a771d5de460668aca0efbb222393a32299eddb5e",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/crm-profile.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 1069,
+      "lines": 20,
+      "sha256": "967ae85dd14994d8cdd6aa571980109c9825056542f8a0ca832c5483bc92316f",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/crm-read-policy.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 7819,
+      "lines": 85,
+      "sha256": "6698fefff5958f93e91b36a7e1ab683f8e7a8316aef14925127cf8dce68ff694",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/crm-user.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 6381,
+      "lines": 51,
+      "sha256": "8864f17e7ac3e7d4b82391f03e3b81f7afc577c33cc16428d5b00233dc3e8c95",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/dashboard-access.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 594,
+      "lines": 5,
+      "sha256": "557046ab60f3196caadff8d4d76488676ade767e3c0d4d25cf9c35aeac42afaf",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/deploymentplan-access.mjs",
+      "group": "owned-backend",
+      "note": "",
+      "bytes": 6611,
+      "lines": 34,
+      "sha256": "079464f78842476fa09febdb4e56fcde517938f35fb841c1362405fcf353e6e4",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/deploymentplan-crm-edit.mjs",
+      "group": "owned-backend",
+      "note": "",
+      "bytes": 13007,
+      "lines": 55,
+      "sha256": "418dd2404481fb8cb48653232f9adcfadb30f5c5956687334778f24c5646fd8f",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Targeted CRM schedule preview and request-count verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/deploymentplan-crm.mjs",
+      "group": "owned-backend",
+      "note": "",
+      "bytes": 24045,
+      "lines": 155,
+      "sha256": "a793b1319e9de77ec4ee0fe1cffc84a7424157bb48f4a329ad877ea99ec63cfa",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Targeted CRM schedule preview and request-count verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/deploymentplan-engine.mjs",
+      "group": "owned-backend",
+      "note": "",
+      "bytes": 68868,
+      "lines": 430,
+      "sha256": "36c9cc30e06b6908350ea3dc66bdb37493aa071d6a8c09b7fbfc0e1df7d9f0bf",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Targeted re-review and A/B equivalence after 1.9.130: docs/performance/COVERAGE.md",
+        "Targeted review and regression tests following independent 1.9.131 review: docs/performance/COVERAGE.md",
+        "Targeted approval and daily matrix regression: docs/performance/COVERAGE.md",
+        "Targeted validation, capacity and daily matrix comparison: docs/performance/COVERAGE.md",
+        "Converter week quantities and matrix layout browser verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/deploymentplan-holidays.mjs",
+      "group": "owned-backend",
+      "note": "",
+      "bytes": 3122,
+      "lines": 26,
+      "sha256": "b6d122816093943f7e46448b5e935a1d291d77e186f9883770377bb40113e54a",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/deploymentplan-http.mjs",
+      "group": "owned-backend",
+      "note": "",
+      "bytes": 35432,
+      "lines": 120,
+      "sha256": "97be983c3aff1fdefbf3cd5c59f98c09faf5d5c05439ba36435321e785af9343",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Targeted review and regression tests following independent 1.9.131 review: docs/performance/COVERAGE.md",
+        "Targeted CRM schedule preview and request-count verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/deploymentplan-import.mjs",
+      "group": "owned-backend",
+      "note": "",
+      "bytes": 14184,
+      "lines": 101,
+      "sha256": "c0f2524751bd8ccc5c45476f87c4a9796d24ea73575e7192566212498d58403c",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/deploymentplan-project-plan.mjs",
+      "group": "owned-backend",
+      "note": "",
+      "bytes": 32768,
+      "lines": 58,
+      "sha256": "2a41bfae5446ac4a744e94e0cebf27611c69a73c67e6689eb70fe9d97cbfc72a",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/deploymentplan-reconciliation.mjs",
+      "group": "owned-backend",
+      "note": "",
+      "bytes": 3238,
+      "lines": 26,
+      "sha256": "64a8402c90b736525d852b6eec8006b77216c1166ca81bbcae954977e371995a",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/extension-registry.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 3332,
+      "lines": 33,
+      "sha256": "6502264004ff60fe93a553617699423195cce1399886fdf5537bd4f7209b2c63",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/history.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 14017,
+      "lines": 133,
+      "sha256": "2a431425e12836173307d6d8c24e17135bca74bdb101bd4c6aa3b2f708c05b4a",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/market-access.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 594,
+      "lines": 5,
+      "sha256": "c4b7e85702458afbfb2c6586bfd94fb1b17d787b997844218344adfcb2eef31b",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/organization-account.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 2866,
+      "lines": 22,
+      "sha256": "9880440e2f8564981857790085e7595fd88dee47bb3d91700db05c5dfcfd6a76",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/organization-http.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 4447,
+      "lines": 35,
+      "sha256": "958579ab8ba65a9cf876d5fd5ffbd2374505e29071d5fd843f9322d5068bdc30",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/platform-access.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 10182,
+      "lines": 38,
+      "sha256": "658986fd891b89c9730e1c5b4a88508218e93bb90952163b65128444cd844f97",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/pricing-access.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 519,
+      "lines": 4,
+      "sha256": "e89e12e3aa10b916ff00899d95aa1fd1c2430ae81935a49b7a6f2b275725467e",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/account.css",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 17337,
+      "lines": 24,
+      "sha256": "4ce4bdf6733b6490796f3005c39459d97138fa92f8ed8798bbee414baf7ac688",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/calendar-links.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 556,
+      "lines": 7,
+      "sha256": "a52a37eb10493054d26baa3c0c4eaf464887642ce6c4dfbc8cde13a62327abd4",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/change-password.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 2830,
+      "lines": 12,
+      "sha256": "39246ecfd28a4deb3645fed79c87a1914f2d48fbf6a99a042f60e6422441c82f",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/chat-sources.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 523,
+      "lines": 6,
+      "sha256": "61dba64a1de1837c122e619348b58c3d94dcfc8f74df652bf7e6d8f5cfd898d6",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/combine-components.css",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 6678,
+      "lines": 5,
+      "sha256": "15b9ea28dbb993c1242484d4bed6d4e6496d2a46ba96b5a58125c5203faa2f87",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/combine-shell.css",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 3573,
+      "lines": 5,
+      "sha256": "9ad9df78ea197d83bffc83f13744f244546f80f2774d64c076ba08bed3f73dce",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/combine-shell.js",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 4801,
+      "lines": 28,
+      "sha256": "5903de742ad0fcbba33afe7c866b4ad5729c46dc4c5d9205e03bdce600a9b98c",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/combine-tokens.css",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 904,
+      "lines": 37,
+      "sha256": "5d97ff111fdb6f4ae67a7a85c589cae836487011068f8cbf2e9f8acc4e547645",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/deploymentplan-backlog-labels.mjs",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 1289,
+      "lines": 5,
+      "sha256": "e6bb20743de354a60a2f8aa98077f66354ab40c6dae819232ff7c4235f84c3a0",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/public/deploymentplan-icon.svg",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 564,
+      "lines": 2,
+      "sha256": "fc57d07cb5fd21f17f2e1064403774345798bcc01675095c8ed247033d6b213b",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "project/platform/public/deploymentplan-jobs.mjs",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 1297,
+      "lines": 9,
+      "sha256": "d0fe33ca528c2c64638f065b0f1963533014c42b5127cedb926f66eebf59b55d",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/public/deploymentplan-project-plan-ui.mjs",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 43036,
+      "lines": 46,
+      "sha256": "e855dc4ab63df43f39757a852720674a267e91d62ef4f017ab36e89e81bd73bc",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Fullscreen follow-up: local matrix/plan browser checks and 342 source tests pass."
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/public/deploymentplan-resources-ui.mjs",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 10033,
+      "lines": 11,
+      "sha256": "5c94fd08c6634991db8be1a5c34d2158791cc4cb0bb4f6ee039a3f93c6e09926",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/public/deploymentplan-resources.mjs",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 8296,
+      "lines": 54,
+      "sha256": "fc5da914b78612b26dc6839ae8cf38988dfad1a14ed8b2cb4011c98ad53a2374",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/public/deploymentplan-ui.mjs",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 203006,
+      "lines": 384,
+      "sha256": "6a269fe1e209797b942833e8da384906bbc616f07f7cafeeed984a96bbbed049",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Fullscreen follow-up: local matrix/plan browser checks and 342 source tests pass.",
+        "Sidebar icon rail: local browser collapse/expand, accessible names, fullscreen and navigation checks pass.",
+        "Targeted CRM schedule preview and request-count verification: docs/performance/COVERAGE.md",
+        "Converter week quantities and matrix layout browser verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/public/deploymentplan-view.mjs",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 81782,
+      "lines": 211,
+      "sha256": "14ab4bb8c7634f2fae8fddc4a0885f68d2344439bcd85a2e6a376ce91ed89417",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Targeted re-review and A/B equivalence after 1.9.130: docs/performance/COVERAGE.md",
+        "Targeted approval and daily matrix regression: docs/performance/COVERAGE.md",
+        "Targeted validation, capacity and daily matrix comparison: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/public/deploymentplan-working-days.mjs",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 14850,
+      "lines": 92,
+      "sha256": "f4e3b27e99fb0d04dc784f3e04f746056744a7b319b263f3502963ee7625ca9b",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Converter week quantities and matrix layout browser verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/public/deploymentplan.css",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 121924,
+      "lines": 626,
+      "sha256": "56ffbbc1b320b31467ff3a64697fc584f9fce6f64cc43fa62df9d661a92e0f95",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Fullscreen follow-up: local matrix/plan browser checks and 342 source tests pass.",
+        "Sidebar icon rail: local browser collapse/expand, accessible names, fullscreen and navigation checks pass.",
+        "Targeted approval and daily matrix regression: docs/performance/COVERAGE.md"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "project/platform/public/deploymentplan.html",
+      "group": "owned-ui",
+      "note": "",
+      "bytes": 5384,
+      "lines": 7,
+      "sha256": "01808127e7558e996f463bf523b53abdb24645039a3667463d98549e8918121e",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "project/platform/public/header-menus.css",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 1291,
+      "lines": 3,
+      "sha256": "d0aa44b66efa06fa828469184bd98e79c938c3fcc1e58b0997f408d0602b8625",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/header-menus.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 1148,
+      "lines": 10,
+      "sha256": "483ac947b029fdad46e5e329ab6458e3491848330d366368e1c7737f214ba01f",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/logout.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 912,
+      "lines": 11,
+      "sha256": "407fd68af6f6ad10718fa7d5e31ebc6fc1e9aa7ea76bb7ce1d6a8329feecd081",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/password-fields.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 2179,
+      "lines": 14,
+      "sha256": "b3d9001d9b7e0c4a2bd535671588a82eb543e1a077f4ac133edae0b025bec0c2",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/persian-date-picker.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 4347,
+      "lines": 25,
+      "sha256": "f3d573c34a4dc37f5f155ee96efb8dde8324c817be9401b23c7adc287a4fb76e",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/public/workspace-summary.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 730,
+      "lines": 3,
+      "sha256": "be4b47d16b49b9efb04a5368dbdbd775049d2061b02c784bb03882a3bc560aef",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/widget-runtime/formats.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 2120,
+      "lines": 6,
+      "sha256": "c40b3ca69824d7980dba35a8ff134f7d8db989bfe7fd9d22be0c0c64cea00ace",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/workspace-connectors.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 9200,
+      "lines": 40,
+      "sha256": "b68d2bc8b7c4d281d4343887f1360e3c33449758a799f604889d46233eff9ffe",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "project/platform/workspace-store.mjs",
+      "group": "shared-boundary",
+      "note": "Dependency used by ResourcePlanning; shared owner constraints apply.",
+      "bytes": 4988,
+      "lines": 31,
+      "sha256": "d14bb67411ba3b7c244e8179e14b7e4d8ac13dadec59a67dcc69770207167c06",
+      "status": "reviewed-boundary",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "ResourcePlanning caller contract, ownership, access, I/O and failure boundary; unrelated Combine product functionality excluded."
+    },
+    {
+      "path": "ResourcePlanning-Live-CRM-Start.cmd",
+      "group": "launchers",
+      "note": "",
+      "bytes": 239,
+      "lines": 12,
+      "sha256": "45beda4d0f86546ff3bf7a7ff724fc89ac058fc49fa1265523d8da4aac193fcc",
+      "status": "reviewed-code",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "ResourcePlanning-Review-Start.cmd",
+      "group": "launchers",
+      "note": "",
+      "bytes": 151,
+      "lines": 6,
+      "sha256": "9a8b4e8818ff56ce4203c30a28370388128cafc5f983a436788b539b6b9fc093",
+      "status": "reviewed-code",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "ResourcePlanning-Stop.cmd",
+      "group": "launchers",
+      "note": "",
+      "bytes": 232,
+      "lines": 12,
+      "sha256": "a16b8e17d6c3b5191a298c7e88d729cc43c06d85415c886c0765e54a4553e58c",
+      "status": "reviewed-code",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "ResourcePlanning-Test-Restart.cmd",
+      "group": "launchers",
+      "note": "",
+      "bytes": 81,
+      "lines": 5,
+      "sha256": "0ef584d0d642a173e9efa972d187c32942fcdeb4daa2741331bd3b4b2c8d88ff",
+      "status": "reviewed-code",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "ResourcePlanning-Test-Start.cmd",
+      "group": "launchers",
+      "note": "",
+      "bytes": 79,
+      "lines": 5,
+      "sha256": "aba6bc7ff39bef04c500a6fc88445b54c634a2001af8e93de4eff5a89e93a22b",
+      "status": "reviewed-code",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "ResourcePlanning-Test-Stop.cmd",
+      "group": "launchers",
+      "note": "",
+      "bytes": 78,
+      "lines": 5,
+      "sha256": "42d0b7e56abbdf2ad7dd3b6d4627785e2e4158f7072a66ec4437b752d30e281a",
+      "status": "reviewed-code",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/app.css",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 33,
+      "lines": 2,
+      "sha256": "4710ec50cd4feb1748097937e5825033980b61e2950c71a799e151f77229b038",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/app.js",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 34,
+      "lines": 2,
+      "sha256": "debad2ee410b23cbd81f7c5af13adff05c0f0fe20f1272b90268a2605322d314",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-access.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 6611,
+      "lines": 34,
+      "sha256": "079464f78842476fa09febdb4e56fcde517938f35fb841c1362405fcf353e6e4",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-backlog-labels.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 1289,
+      "lines": 5,
+      "sha256": "e6bb20743de354a60a2f8aa98077f66354ab40c6dae819232ff7c4235f84c3a0",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-crm-edit.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 13014,
+      "lines": 55,
+      "sha256": "0f84bdcb64454506944cc8a04b7bb9739526729e5c525bf433bc7129bd27624a",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Targeted CRM schedule preview and request-count verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-crm.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 24052,
+      "lines": 155,
+      "sha256": "3347254283bf34811a4d559adf866ce1ce2adbf49cc19a9aeb3ea1dfbded878b",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Targeted CRM schedule preview and request-count verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-engine.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 68861,
+      "lines": 430,
+      "sha256": "f9220df081e1dd503eba9443c78f732a9843ff72b08eb61af6d8e1cfc216f62a",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Targeted re-review and A/B equivalence after 1.9.130: docs/performance/COVERAGE.md",
+        "Targeted review and regression tests following independent 1.9.131 review: docs/performance/COVERAGE.md",
+        "Targeted approval and daily matrix regression: docs/performance/COVERAGE.md",
+        "Targeted validation, capacity and daily matrix comparison: docs/performance/COVERAGE.md",
+        "Converter week quantities and matrix layout browser verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-holidays.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 3122,
+      "lines": 26,
+      "sha256": "b6d122816093943f7e46448b5e935a1d291d77e186f9883770377bb40113e54a",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-http.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 34947,
+      "lines": 122,
+      "sha256": "6d80e6255dd4912a6f9236d1094eee566ce6d012b409439cebbe7188df03327f",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Targeted review and regression tests following independent 1.9.131 review: docs/performance/COVERAGE.md",
+        "Targeted CRM schedule preview and request-count verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-icon.svg",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 564,
+      "lines": 2,
+      "sha256": "fc57d07cb5fd21f17f2e1064403774345798bcc01675095c8ed247033d6b213b",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-import.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 14284,
+      "lines": 101,
+      "sha256": "c9cb1068ac851074e85858990756cdd3360d639660e37852f7b8c159c6e030d2",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-jobs.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 1297,
+      "lines": 9,
+      "sha256": "d0fe33ca528c2c64638f065b0f1963533014c42b5127cedb926f66eebf59b55d",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-project-plan-ui.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 43036,
+      "lines": 46,
+      "sha256": "e855dc4ab63df43f39757a852720674a267e91d62ef4f017ab36e89e81bd73bc",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Fullscreen follow-up: local matrix/plan browser checks and 342 source tests pass."
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-project-plan.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 32768,
+      "lines": 58,
+      "sha256": "3ad3a9b5ce6acd17c958ddf37e9684a8a550b9dd5a0a16a277d60c171853edd6",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-reconciliation.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 3238,
+      "lines": 26,
+      "sha256": "64a8402c90b736525d852b6eec8006b77216c1166ca81bbcae954977e371995a",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-resources-ui.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 10033,
+      "lines": 11,
+      "sha256": "5c94fd08c6634991db8be1a5c34d2158791cc4cb0bb4f6ee039a3f93c6e09926",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-resources.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 8296,
+      "lines": 54,
+      "sha256": "fc5da914b78612b26dc6839ae8cf38988dfad1a14ed8b2cb4011c98ad53a2374",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-shell.css",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 3577,
+      "lines": 5,
+      "sha256": "f5ba99c559e434fb74a587fff2cec757b984899c78a9d0cfea2864e09112d52d",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-shell.js",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 4828,
+      "lines": 28,
+      "sha256": "ea1de1cfc7ae3cc6104a9080bbeb6e475a38487ab2faada3e1e4579ab2b229bc",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-ui.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 203000,
+      "lines": 384,
+      "sha256": "dfec12a4d480ad41301f5b0eae018316d7e5ba5684c70cbf6b61c69b80f7624f",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Fullscreen follow-up: local matrix/plan browser checks and 342 source tests pass.",
+        "Sidebar icon rail: local browser collapse/expand, accessible names, fullscreen and navigation checks pass.",
+        "Targeted CRM schedule preview and request-count verification: docs/performance/COVERAGE.md",
+        "Converter week quantities and matrix layout browser verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-view.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 81782,
+      "lines": 211,
+      "sha256": "14ab4bb8c7634f2fae8fddc4a0885f68d2344439bcd85a2e6a376ce91ed89417",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Targeted re-review and A/B equivalence after 1.9.130: docs/performance/COVERAGE.md",
+        "Targeted approval and daily matrix regression: docs/performance/COVERAGE.md",
+        "Targeted validation, capacity and daily matrix comparison: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-working-days.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 14850,
+      "lines": 92,
+      "sha256": "f4e3b27e99fb0d04dc784f3e04f746056744a7b319b263f3502963ee7625ca9b",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Converter week quantities and matrix layout browser verification: docs/performance/COVERAGE.md"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan.css",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 121924,
+      "lines": 626,
+      "sha256": "56ffbbc1b320b31467ff3a64697fc584f9fce6f64cc43fa62df9d661a92e0f95",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/",
+        "Fullscreen follow-up: local matrix/plan browser checks and 342 source tests pass.",
+        "Sidebar icon rail: local browser collapse/expand, accessible names, fullscreen and navigation checks pass.",
+        "Targeted approval and daily matrix regression: docs/performance/COVERAGE.md"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/header-menus.css",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 1293,
+      "lines": 3,
+      "sha256": "4ee4b333dfb205220fd3ea47ee9006d833e28f254f28f575ce57c56b69160cf5",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/icon.svg",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 564,
+      "lines": 2,
+      "sha256": "fc57d07cb5fd21f17f2e1064403774345798bcc01675095c8ed247033d6b213b",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/index.html",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 5351,
+      "lines": 9,
+      "sha256": "15a5152f225ac57cf8e80ebced7ecbf946ff2cbe5506ba82c94b3d9e0e57b9ae",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/server.mjs",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 1094,
+      "lines": 24,
+      "sha256": "2fd39759780e6c42d6be10a48d1a06cd0787ab380c2579ccc7459d9706b7dc3e",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "server-extension/tool-96a847ac/tool.manifest.json",
+      "group": "extension-runtime",
+      "note": "",
+      "bytes": 1285,
+      "lines": 46,
+      "sha256": "fd094c209d242945a083ee36c0a620d75829a333bab4fc55604ea0862bbd99be",
+      "status": "reviewed-asset",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Selectors/markup/configuration, scope, theme, responsiveness and consumption by the tool."
+    },
+    {
+      "path": "tools/manage.mjs",
+      "group": "development-tools",
+      "note": "",
+      "bytes": 7798,
+      "lines": 39,
+      "sha256": "69c3c0f05f591372ebb967e6431d766d080de2f67107099d5354ffcd7d2deae2",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "tools/performance-review.mjs",
+      "group": "development-tools",
+      "note": "",
+      "bytes": 5346,
+      "lines": 6,
+      "sha256": "8cdd40abbf6df91f0d7ccc716d9443f7ab3bb5bf0a11319476e1749b14d5b0e1",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "tools/review-coverage.mjs",
+      "group": "development-tools",
+      "bytes": 2107,
+      "lines": 11,
+      "sha256": "00d51d0b56339970a2bfbe7e50372f48dd1550db5838b41e348bbc13df51ad08",
+      "reviewedAt": "2026-12-04",
+      "status": "reviewed-code",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers.",
+      "evidence": [
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass"
+    },
+    {
+      "path": "tools/staging-prepare.mjs",
+      "group": "development-tools",
+      "note": "",
+      "bytes": 1803,
+      "lines": 10,
+      "sha256": "a8946cd3a22b8ed2361ce2e1547c5d18e0cb08574484434e5f68ecff349aa5a1",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "tools/staging-server.mjs",
+      "group": "development-tools",
+      "note": "",
+      "bytes": 2858,
+      "lines": 12,
+      "sha256": "4a90dacfbfbe9018c410c37fece543bee8816f2e1150e4eb29a9479ccb6ee022",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "tools/staging.mjs",
+      "group": "development-tools",
+      "note": "",
+      "bytes": 2901,
+      "lines": 9,
+      "sha256": "5950ca1c3d3f30ccdd1febe9142c572031a35eddd4b269a6eeb0fb129eaa974d",
+      "status": "reviewed-code",
+      "evidence": [
+        "node --check: pass",
+        "Manual file/flow review: docs/review/REVIEW-FA.md",
+        "Sanitized validation: work/full-code-review-20261203/"
+      ],
+      "syntax": "pass",
+      "reviewedAt": "2026-12-04",
+      "reviewScope": "Control flow, state lifecycle, repeat work, cache/persistence, errors and relevant callers."
+    },
+    {
+      "path": "project/platform/public/deploymentplan-fullscreen.mjs",
+      "group": "owned-ui",
+      "status": "reviewed-code",
+      "evidence": [
+        "Fullscreen follow-up: local matrix/plan browser checks and 342 source tests pass."
+      ],
+      "syntax": "pass",
+      "bytes": 3049,
+      "lines": 16,
+      "sha256": "751b419777b7a94e496c359f99c6c52580bb900e521bc1f55599c35437191183",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "path": "server-extension/tool-96a847ac/deploymentplan-fullscreen.mjs",
+      "group": "owned-extension",
+      "status": "reviewed-code",
+      "evidence": [
+        "Fullscreen follow-up: local matrix/plan browser checks and 342 source tests pass."
+      ],
+      "syntax": "pass",
+      "bytes": 3049,
+      "lines": 16,
+      "sha256": "751b419777b7a94e496c359f99c6c52580bb900e521bc1f55599c35437191183",
+      "reviewedAt": "2026-12-04"
+    }
+  ],
+  "checkedAt": "2026-12-04",
+  "syntaxFailures": [],
+  "reviewStatus": "complete-for-recorded-ResourcePlanning-scope",
+  "reviewDefinition": "Manual review of active tool modules/assets, development adapters and shared caller contracts. Not a complete audit of Combine, third-party libraries or production infrastructure."
+}

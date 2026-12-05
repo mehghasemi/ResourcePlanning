@@ -81,3 +81,35 @@ test('weekly day allocation checks planning permission and records one undo tran
  const result=await t.request('POST','command',{revision:s.revision,action:'allocate-days',data:{items:[{blockId:s.blocks[0].id,expertId:expert.id,days:[{date:'2026-11-14',units:2}]}]}});
  assert.equal(result.status,200);assert.equal(result.data.result.length,1);assert.equal(t.calls.length,reads);assert.equal(t.storage.deploymentplan.planningUndo.length,1);
 });
+
+test('combined control route preserves CRM-only grants and does not fetch another CRM snapshot',async()=>{const f=setup();await f.sync();let response=await f.request('GET','state/control');assert.equal(response.status,200);const capacity=await f.request('POST','command',{revision:response.data.revision,action:'resource-capacity',data:{scope:'default',units:12}});assert.equal(capacity.status,200);response=await f.request('GET','state/control');assert(response.data.audit.some(a=>a.action!=='بازخوانی مرجع CRM'));f.makePlanner();const limited=await f.request('GET','state/control');assert.equal(limited.status,200);assert(limited.data.audit.every(a=>a.action==='بازخوانی مرجع CRM'));assert.equal(limited.data.access.permissions.audit,false)});
+
+test('attention endpoint excludes complete history and leaves it for the separate history read',async()=>{const f=setup();await f.sync();const lightweight=await f.request('GET','state/control/issues');assert.equal(lightweight.status,200);assert.deepEqual(lightweight.data.audit,[]);assert(Array.isArray(lightweight.data.crmAcceptedDifferenceIds));const full=await f.request('GET','state/control');assert.equal(full.status,200);assert(full.data.audit.length>0)});
+
+test('concurrent access schema reads share one metadata request and failed requests can be retried',async()=>{const s=createPlanState();s.initialRosterVersion=1;s.obligations[obligationId]=row;const user={id:'u',name:'مدیر',enabled:true,revision:1,toolRoles:{...defaultToolRoles,deploymentplan:'admin'},organization:{id:'org',crm:{userId:crmId,username:'test',password:'fixture-only'}}};let loads=0,release,fail=true;const gate=new Promise(r=>release=r),api=createDeploymentplanHttp({root:process.cwd(),store:{get:async()=>user},repository:{read:async()=>({deploymentplan:structuredClone(s)}),mutate:async(_k,fn)=>fn({deploymentplan:structuredClone(s)})},send:(res,status,data)=>{res.status=status;res.data=data},bodyJson:async()=>({}),sharedPlanning:false,read:async()=>({UserId:crmId}),loadAccessMetadata:async()=>{loads++;if(fail)throw Error('metadata unavailable');await gate;return {}},authorizeIds:async()=>[obligationId]});const request=async()=>{const res={setHeader(){}};await api.handle({method:'GET'},res,new URL('/api/deploymentplan/state/compact','http://localhost'),user);return res};await assert.rejects(request(),/metadata unavailable/);fail=false;const first=request(),second=request();for(let i=0;i<20&&loads<2;i++)await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));release();const responses=await Promise.all([first,second]);assert.equal(loads,2);assert(responses.every(r=>r.status===200));assert(responses.every(r=>r.data.obligations[obligationId]))});
+
+test('a demoted project-catalog scheduler does not prevent the independent matrix refresh',async()=>{let saved=createPlanState(),fetches=0;saved.initialRosterVersion=1;saved.settings={...saved.settings,periodic:true,intervalMinutes:60,syncUserId:'admin'};saved.projectPlanSettings={periodic:true,intervalMinutes:30,syncUserId:'demoted'};saved.appAccess={initialized:true,members:{admin:{role:'admin'},demoted:{role:'user',projectManager:{enabled:true,identity:'pm'},permissions:{'project-plan':true}}}};const users=Object.fromEntries(['admin','demoted'].map(id=>[id,{id,name:id,enabled:true,revision:1,toolRoles:{...defaultToolRoles,deploymentplan:'user'},organization:{crm:{userId:crmId,username:'fixture',password:'fixture-only'}}}]));const api=createDeploymentplanHttp({root:'.',store:{get:async id=>users[id]},repository:{read:async()=>({deploymentplan:structuredClone(saved)}),mutate:async(_id,fn)=>{const box={deploymentplan:structuredClone(saved)},result=await fn(box);saved=box.deploymentplan;return result}},send(){},bodyJson:async()=>({}),clock:()=>new Date('2026-11-18T09:00:00Z'),read:async(_c,r)=>{assert.equal(r,'WhoAmI');return {UserId:crmId}},loadMetadata:async()=>({}),fetchSnapshot:async()=>{fetches++;return [structuredClone(row)]}});await api.tick();for(let i=0;i<100&&!saved.lastSync;i++)await new Promise(r=>setImmediate(r));assert.equal(fetches,1);assert.equal(saved.lastSync.state,'success');assert.equal(saved.projectPlanCatalogStatus,undefined)});
+
+test('idle ticks read once and archival ticks reuse the post-commit state',async()=>{
+ const saved=createPlanState();
+ const run=async state=>{
+  let storage={deploymentplan:structuredClone(state)},reads=0,mutations=0;
+  const repository={
+   read:async()=>{reads++;return structuredClone(storage)},
+   mutate:async(_id,fn)=>{mutations++;const next=structuredClone(storage);await fn(next);storage=next}
+  };
+  const api=createDeploymentplanHttp({root:'.',repository,store:{get:async()=>{throw Error('No scheduler is enabled')}},send(){},bodyJson:async()=>({}),clock:()=>new Date('2026-12-05T09:00:00Z')});
+  await api.tick();
+  return {reads,mutations,storage};
+ };
+ const idle=await run(saved);
+ assert.equal(idle.reads,1);
+ assert.equal(idle.mutations,0);
+ saved.experts.push({id:'expert',name:'نمونه',kind:'Implementation',active:true});
+ saved.absences.push({expertId:'expert',from:'2026-11-28',to:'2026-11-28',type:'مرخصی'});
+ const archived=await run(saved);
+ assert.equal(archived.reads,2);
+ assert.equal(archived.mutations,1);
+ assert.equal(archived.storage.deploymentplan.revision,saved.revision+1);
+ assert.deepEqual(archived.storage.deploymentplan.archives['2026-11-28'].absences,saved.absences);
+});

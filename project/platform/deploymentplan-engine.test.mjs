@@ -207,3 +207,33 @@ test('CRM week mismatch has a red-card flag and conflict independently of warnin
 test('archive due detection is read-only and agrees with archive creation, including midweek absences',()=>{const s=setup([row('one',2)]);s.absences=[{id:'leave',expertId:s.experts[0].id,type:'مرخصی',from:'2026-11-16',to:'2026-11-22'}];const original=structuredClone(s);assert.equal(archiveDue(s,'2026-11-28T09:00:00Z'),true);assert.deepEqual(s,original);assert(archiveWeeks(s,'2026-11-28T09:00:00Z')>0);assert.equal(archiveDue(s,'2026-11-28T09:00:00Z'),false)});
 
 test('zero estimate has a visible non-draggable matrix card without creating work capacity',()=>{const s=setup([row('zero',0)]),v=planView(s,['zero'],'2026-11-18'),html=matrix(v,{from:'2026-11-14',to:'2026-11-20'});assert(html.includes('data-block="'+v.blocks[0].id+'"'));assert(html.includes('draggable="false"'));assert.equal(v.allocations.length,0);assert.equal(v.blocks[0].units,0)});
+
+test('planning preview, save and rejection leave prior audit, archives and source caches untouched',()=>{const s=createPlanState(),now=new Date('2026-12-03T08:00:00Z'),user={id:'u',name:'مدیر'};s.experts=[{id:'e',name:'نمونه',kind:'Converter',active:true}];applySnapshot(s,[{id:'o',title:'تبدیل اطلاعات',projectId:'p',kind:'Converter',status:'Planned',sizeUnits:2,week:'2026-12-05'}],user,now.toISOString());const block=s.blocks[0];s.projectPlanSnapshots={saved:{project:{id:'p'},cases:[{id:'private',note:'unchanged'}]}};s.archives.old={week:'2026-01-03',allocations:[]};s.sourcePrograms=[{id:'source',note:'unchanged'}];const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v)}};for(const key of ['audit','archives','projectPlanSnapshots','sourcePrograms'])freeze(s[key]);const cold=JSON.stringify([s.archives,s.projectPlanSnapshots,s.sourcePrograms]),oldAudit=JSON.stringify(s.audit);const before=JSON.stringify(s);assert.throws(()=>applyCommand(s,'allocate',{blockId:block.id,expertId:'e',days:[{date:'2026-12-05',units:3}]},user,{manager:true,now}));assert.equal(JSON.stringify(s),before);applyCommand(s,'allocate',{blockId:block.id,expertId:'e',days:[{date:'2026-12-05',units:2}]},user,{manager:true,now});assert.equal(JSON.stringify([s.archives,s.projectPlanSnapshots,s.sourcePrograms]),cold);assert.equal(JSON.stringify(s.audit.slice(0,JSON.parse(oldAudit).length)),oldAudit);assert.equal(s.allocations.length,1);assert(s.planningUndo.length>0)});
+
+test('approved replacement of a converter allocation preserves the local schedule assumption marker',()=>{const s=setup([row('one',2,'Converter')]);fill(s);const a=s.allocations[0],assumption={source:'selected-working-days',originalObligationId:'one',createdAt:at};a.assumedSchedule=structuredClone(assumption);run(s,'approve',{ids:[a.id],confirmWarnings:true});run(s,'allocate',{...s.allocations[0],days:[{date:'2026-11-15',units:2}]},false);const request=s.requests.at(-1);assert.deepEqual(request.after.assumedSchedule,assumption);run(s,'review',{id:request.id,decision:'approve',confirmWarnings:true});assert.deepEqual(s.allocations[0].assumedSchedule,assumption);assert.equal(s.allocations[0].days[0].date,'2026-11-15');assert.notEqual(s.allocations[0].assumedSchedule,request.after.assumedSchedule)});
+
+test('plan view scopes archived records and history before copying while keeping returned data detached',()=>{
+ const s=createPlanState();
+ s.obligations={visible:{...row('visible',0),customerId:'v'},hidden:{...row('hidden',0),customerId:'h'}};
+ s.activeViewIds=['visible'];
+ s.audit=[
+  {id:'public',obligationIds:[],after:{nested:{value:1}}},
+  {id:'visible',obligationIds:['visible'],after:{nested:{value:2}}},
+  {id:'mixed',obligationIds:['visible','hidden']},
+  {id:'source',sourceReview:true,obligationIds:['visible']}
+ ];
+ s.crmChangeReviews={visible:{status:'accepted'},mixed:{status:'accepted'}};
+ s.archives={'2026-11-07':{obligations:s.obligations,allocations:[],coverage:{visible:{assigned:1},hidden:{assigned:2}}}};
+ const view=planView(s,['visible','hidden'],'2026-11-18');
+ assert.deepEqual(Object.keys(view.obligations),['visible']);
+ assert.deepEqual(view.blocks.map(b=>b.id),['zero:visible']);
+ assert.deepEqual(view.audit.map(a=>a.id),['public','visible']);
+ assert.deepEqual(Object.keys(view.crmChangeReviews),['visible']);
+ const archive=view.archives['2026-11-07'];
+ assert.deepEqual(Object.keys(archive.obligations),['visible']);
+ assert.deepEqual(Object.keys(archive.coverage),['visible']);
+ archive.obligations.visible.title='changed';
+ view.audit[1].after.nested.value=9;
+ assert.notEqual(s.obligations.visible.title,'changed');
+ assert.equal(s.audit[1].after.nested.value,2);
+});

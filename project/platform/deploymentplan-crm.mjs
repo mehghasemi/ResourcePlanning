@@ -89,7 +89,7 @@ function normalizeRows(rows,meta,projects,sprints,accounts){
   return {id:id.toLowerCase(),number:display(r,f.number),backlogNumber:display(r,f.backlogNumber),title:display(r,f.title),kind,employeeBacklogType:display(r,f.kind)||kind,responsible:display(r,f.responsible),productService:display(r,f.productService),sizeUnits,status,sourceStatus:statusText,closed,projectId,projectStatus:pr?display(pr,pf.status):'',project:pr?display(pr,pf.name):display(r,f.project),customerId,customerRecordId:accountMap.has(String(customerId).toLowerCase())?customerId:null,customer:pr&&pf.customer?display(pr,pf.customer)||display(r,f.customer):display(r,f.customer),manager:pr?display(pr,pf.manager):'',province:pr&&display(pr,pf.province)||geo(['brd_province','address1_stateorprovince','Province']),city:pr&&display(pr,pf.city)||geo(['brd_city','address1_city','City']),week:sprintDate?week(sprintDate):null,sprintDate,sprintSourceDate,sprintEndDate,sprintBasis,sprint:display(r,f.sprint),release:display(r,f.release),releaseFieldFound:Boolean(f.release),connectedOrder:display(r,f.connectedOrder),connectedOrderFieldFound:Boolean(f.connectedOrder),backlogDate:sourceDay(value(r,f.backlog)),priorityNumber:value(r,f.priorityNumber)==null?null:Number(value(r,f.priorityNumber)),priority:display(r,f.priority),mappingWarning,url:'https://crm.baridsoft.ir/Main/main.aspx?pagetype=entityrecord&etn=incident&id='+id}
  })
 }
-export async function fetchPlanningSnapshot(read,meta,knownIds=[],progress=()=>{},viewReference=null,selectedIds=null){
+export async function fetchPlanningSnapshot(read,meta,knownIds=[],progress=()=>{},viewReference=null,selectedIds=null,{membershipOnly=false}={}){
  if (viewReference) {
   if (selectedIds !== null && (!Array.isArray(selectedIds) || !selectedIds.length || selectedIds.length > 50 ||
       selectedIds.some(id => typeof id !== 'string' || id.length !== 36 || !guid.test(id)))) {
@@ -115,9 +115,12 @@ export async function fetchPlanningSnapshot(read,meta,knownIds=[],progress=()=>{
    if (requested && !requested.has(id.toLowerCase())) throw fail('CRM فیلتر شناسهٔ ویو را اعمال نکرد؛ نتیجه استفاده نشد.',502)
    members.add(id.toLowerCase())
   }
+  if(membershipOnly)return [...members].map(id=>({id}));
   const fields = select(idField, Object.values(meta.f), meta.statusFields, 'statecode')
   const records = await byIds(read, meta.incident, [...members], fields)
-  return hydratePlanningRecords(read, meta, records.filter(row => members.has(row[idField]?.toLowerCase())), progress)
+  const received=new Set();for(const record of records){const id=record[idField]?.toLowerCase();if(!members.has(id)||received.has(id))throw fail('جزئیات ویوی CRM خارج از دامنه یا تکراری است؛ برنامهٔ قبلی حفظ شد.',502);received.add(id)}
+  if(received.size!==members.size)throw fail('جزئیات همهٔ بکلاگ‌های ویو دریافت نشد؛ برنامهٔ قبلی حفظ شد. دوباره بازخوانی کنید.',502)
+  return hydratePlanningRecords(read, meta, records, progress)
  }
  progress('دریافت همهٔ صفحه‌های تعهدات مجاز CRM')
  const kindFilter='('+Object.values(meta.kindValues).map(v=>key(meta.f.kind)+' eq '+Number(v)).join(' or ')+')',states=[...new Set(Object.values(meta.statusValues).flat().map(x=>x.field+' eq '+Number(x.value)))],fields=select(meta.incident.PrimaryIdAttribute,Object.values(meta.f),meta.statusFields,'statecode'),incoming=await pages(read,meta.incident.EntitySetName,{'$select':fields,'$filter':key(meta.f.state)+' eq '+Number(meta.activeState)+' and '+kindFilter+' and ('+states.join(' or ')+')','$orderby':meta.incident.PrimaryIdAttribute+' asc'})

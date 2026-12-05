@@ -49,3 +49,5 @@ export function previewCapacityDrop(s,payload,expertId,destination){
 
 export function capacitySetting(s,p){const c=resourceSettings(s);return p.scope==='default'?c.defaultUnits:p.scope==='expert'?c.expertDefaults[p.expertId]??null:p.scope==='week'?c.weeks[p.week]??null:c.overrides[p.expertId+'|'+p.week]??null}
 export function capacityRevisionMatches(s,p){return Object.hasOwn(p,'expectedValue')&&JSON.stringify(capacitySetting(s,p))===JSON.stringify(p.expectedValue)}
+
+export function weeklyUsageIndex(s){const result=new Map();for(const a of s.allocations||[])for(const d of a.days){const key=a.expertId+'|'+saturday(d.date);result.set(key,(result.get(key)||0)+d.units)}return result}

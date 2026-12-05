@@ -23,7 +23,9 @@
     "deploymentplan-backlog-labels.mjs",
     "deploymentplan-resources.mjs",
     "deploymentplan-resources-ui.mjs",
-    "deploymentplan-working-days.mjs"
+    "deploymentplan-working-days.mjs",
+    "deploymentplan-jobs.mjs",
+    "deploymentplan-fullscreen.mjs"
   ],
   "crmWriteOperations": {
     "caseSchedule": {

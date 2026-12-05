@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-export const accessSections=[['matrix','ماتریس برنامه‌ریزی'],['project-plan','پلن پروژه‌ها'],['demands','تعهدات و بلوک‌ها'],['crm-changes','تغییرات CRM'],['conflicts','تناقضات و سوئیچ'],['experts','کارشناسان و ظرفیت'],['archive','آرشیو هفتگی'],['audit','تاریخچهٔ تغییرات'],['settings','پیکربندی'],['help','راهنما']]
+export const accessSections=[['matrix','ماتریس برنامه‌ریزی'],['project-plan','پلن پروژه‌ها'],['demands','فهرست تعهدات در ماتریس'],['crm-changes','کنترل برنامه: سوابق CRM'],['conflicts','کنترل برنامه: نیازمند رسیدگی'],['experts','کارشناسان و ظرفیت'],['archive','آرشیو هفتگی'],['audit','کنترل برنامه: سوابق سامانه'],['settings','پیکربندی'],['help','راهنما']]
 export const accessActions=[['capacity','ویرایش ظرفیت منابع'],['plan','ثبت و جابه‌جایی برنامه'],['sync','بازخوانی CRM'],['absence','ثبت عدم دسترسی'],['crmReview','ثبت بررسی تغییرات CRM'],['crmSprint','تغییر Sprint Time در CRM'],['crmRelease','تغییر Release Time در CRM']]
 const keys=new Set([...accessSections,...accessActions].map(([id])=>id))
 const defaults=()=>Object.fromEntries([...keys].map(k=>[k,!['archive','audit','settings','project-plan','crmSprint','crmRelease','capacity'].includes(k)]))
@@ -27,3 +27,7 @@ export function setAppMember(state,actor,target,data,at,legacyManager=false){
  state.audit.push({id:randomUUID(),at,actor:{id:actor.id,name:actor.name},action:'تغییر دسترسی داخلی کاربر',before,after:{userId:target.id,...after},obligationIds:[]});return after
 }
 export const commandPermission=action=>action==='resource-capacity'?'capacity':['allocate','allocate-group','allocate-days','allocate-fitting','preview-fitting','return-group','delete-allocation','move-group','undo-planning'].includes(action)?'plan':['absence','delete-absence'].includes(action)?'absence':action==='crm-change-review'?'crmReview':'admin'
+
+export function controlAuditEvents(events,permissions){return (events||[]).filter(e=>e.action==='بازخوانی مرجع CRM'?permissions['crm-changes']:permissions.audit)}
+
+export function controlAcceptedCases(s,allowedIds){if(!Object.values(s.crmChangeReviews||{}).some(r=>r.status==='accepted'))return [];const allowed=new Set(allowedIds),latest=new Map();for(const a of s.audit||[]){if(a.action!=='بازخوانی مرجع CRM')continue;for(const id of new Set([a.after?.id,...a.obligationIds||[]].filter(id=>allowed.has(id)))){const previous=latest.get(id);if(!previous||Date.parse(a.at)>Date.parse(previous.at))latest.set(id,a)}}return [...latest].filter(([,a])=>s.crmChangeReviews?.[a.id]?.status==='accepted').map(([id])=>id)}

@@ -21,3 +21,24 @@ test('capacity preview rejects a partial multi-week piece moving to another expe
  const s=fixture();s.experts.push({...s.experts[0],id:'e2'});const b=s.blocks[0];run(s,'allocate-days',{items:[{blockId:b.id,expertId:'e',days:[{date:w,units:2},{date:'2026-12-12',units:2}]}]});
  const a=s.allocations[0],p=previewCapacityDrop(s,{id:a.id,sourceWeek:w},'e2','2026-12-19');assert.match(p.error,/همان کارشناس/);
 });
+
+test('grouped day suggestions reserve the other draft blocks without changing saved allocations',()=>{const s=fixture(),before=structuredClone(s),first=suggestWorkingDays(s,s.blocks[0].id,'e',w,4),second=suggestWorkingDays(s,s.blocks[0].id,'e',w,6,first);assert.deepEqual(first.map(d=>d.date),['2026-12-05','2026-12-06']);assert.deepEqual(second.map(d=>d.date),['2026-12-07','2026-12-08','2026-12-09']);assert.equal(second.reduce((n,d)=>n+d.units,0),6);assert.deepEqual(s,before);const half=suggestWorkingDays(s,s.blocks[0].id,'e',w,2,[{date:w,units:1}]);assert.deepEqual(half,[{date:w,units:1},{date:'2026-12-06',units:1}]);assert.deepEqual(suggestWorkingDays(s,s.blocks[0].id,'e',w,2,[...first,...second]),[])});
+
+test('converter schedules weekly quantities in one save and can leave the balance open',()=>{
+ const s=fixture(20,'Converter'),block=s.blocks[0],week2='2026-12-12',week4='2026-12-26';
+ s.absences=[{id:'a',expertId:'e',from:w,to:w,type:'مرخصی'}];
+ s.settings.holidayCalendar={manual:{'2026-12-06':{holiday:true,title:'نمونه'}}};
+ const save=weeks=>run(s,'allocate-days',{items:[{id:s.allocations[0]?.id,blockId:block.id,expertId:'e',weeks}]});
+ const before=structuredClone(s);
+ assert.throws(()=>save([{week:w,units:8},{week:week2,units:6}]),/ظرفیت آزاد/);
+ assert.deepEqual(s,before);
+ const [first]=save([{week:w,units:4},{week:week2,units:6}]);
+ assert.deepEqual(first.days.map(d=>d.date),['2026-12-07','2026-12-08','2026-12-12','2026-12-13','2026-12-14']);
+ assert.equal(coverage(s,'o').missing,10);
+ assert.equal(s.planningUndo.length,1);
+ const [complete]=save([{week:week4,units:10}]);
+ assert.equal(complete.id,first.id);
+ assert.equal(coverage(s,'o').missing,0);
+ assert.equal(s.obligations.o.week,w);
+ assert.equal(s.blocks.length,1);
+});
